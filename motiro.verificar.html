@@ -9,6 +9,7 @@ img.logo{width:200px;margin:28px 0 8px}
 .erro{background:#fff;color:#111}.erro h2{color:#b00020}
 h2{margin:0 0 14px;font-size:1.25rem}
 .linha{margin:10px 0;font-size:1.05rem}.linha b{display:block;font-size:.72rem;letter-spacing:.8px;color:#667;font-weight:700}
+.foto{display:block;width:150px;max-width:50%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;margin:0 auto 14px;background:#e6e8ec}
 .nota{font-size:.8rem;color:#667;margin-top:16px}
 </style></head><body>
 <img class="logo" id="logo" alt="Motirô">
@@ -32,6 +33,7 @@ function mostra(ok,html){var e=document.getElementById('res');e.className='carta
     for(var i=0;i<4;i++) hx+=('0'+dg[i].toString(16)).slice(-2);
     hx=hx.toUpperCase(); hx=hx.slice(0,4)+'-'+hx.slice(4);
     mostra(true,'<h2>Carteirinha autêntica</h2>'+
+      '<img class="foto" src="motiro_fotos/'+encodeURIComponent(hx)+'.jpg" alt="" onerror="this.style.display=\'none\'">'+
       '<div class="linha"><b>NOME</b>'+esc(c[1]||'')+'</div>'+
       '<div class="linha"><b>INSCRIÇÃO</b>'+esc(('0000'+(c[0]||'')).slice(-4))+'</div>'+
       '<div class="linha"><b>CÓDIGO</b>'+esc(hx)+'</div>'+
