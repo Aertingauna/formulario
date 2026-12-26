@@ -34,7 +34,7 @@ function mostra(ok,html){var e=document.getElementById('res');e.className='carta
     hx=hx.toUpperCase(); hx=hx.slice(0,4)+'-'+hx.slice(4);
     var d={}; try{var rr=await fetch('motiro_dados/'+encodeURIComponent(hx)+'.json',{cache:'no-store'}); if(rr.ok) d=await rr.json();}catch(e){}
     mostra(true,'<h2>Carteirinha autêntica</h2>'+
-      '<img class="foto" src="motiro_fotos/'+encodeURIComponent(hx)+'.jpg" alt="" onerror="this.style.display=\'none\'">'+
+      '<img class="foto" src="motiro_fotos/'+encodeURIComponent(hx)+'.jpg'+(d.fv?'?v='+d.fv:'')+'" alt="" onerror="this.style.display=\'none\'">'+
       '<div class="linha"><b>NOME</b>'+esc(c[1]||'')+'</div>'+
       (d.apelido?'<div class="linha"><b>APELIDO</b>'+esc(d.apelido)+'</div>':'')+
       '<div class="linha"><b>INSCRIÇÃO</b>'+esc(('0000'+(c[0]||'')).slice(-4))+'</div>'+
