@@ -115,7 +115,7 @@ function buscarCodigo(){
   if(cod.indexOf('-')<0) cod=cod.slice(0,4)+'-'+cod.slice(4);
   document.getElementById('f_codigo').value=cod; msg.textContent='Buscando...';
   fetch('fecapi_dados/'+encodeURIComponent(cod)+'.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
-    ['nome','apelido','graduacao','grupo','sexo','cidade','uf','tecnico','professor'].forEach(function(k){ var e=document.getElementById('f_'+k); if(e && d[k]) e.value=d[k]; });
+    ['nome','apelido','nascimento','graduacao','grupo','sexo','cidade','uf','tecnico','professor'].forEach(function(k){ var e=document.getElementById('f_'+k); if(e && d[k]) e.value=d[k]; });
     if(d.funcao==='Técnico'||d.funcao==='Técnico(a)'){ }
     msg.textContent='Dados preenchidos. Confira e complete o que faltar.';
     var im=new Image(); im.onload=function(){ var cv=document.createElement('canvas'); cv.width=im.width; cv.height=im.height; var cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(im,0,0);
