@@ -32,20 +32,23 @@ button.sec{background:#fff;color:#111111;border:2px solid #111111}
 <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin-top:18px"><input type="checkbox" id="lgpd" style="width:auto;margin-top:4px"><span>Autorizo o uso destes dados e da foto apenas para emitir e enviar a minha carteirinha.</span></label>
 <div class="campo" id="c_lgpd"><div class="erro">É preciso autorizar para continuar.</div></div>
 <button id="enviar" type="button">Concluir cadastro</button>
-<p class="aviso">Ao concluir, será gerado um arquivo com os seus dados. Envie esse arquivo para a organização (o botão aparece na próxima tela).</p>
+<p class="aviso" id="aviso_final">Ao concluir, será gerado um arquivo com os seus dados. Envie esse arquivo para a organização (o botão aparece na próxima tela).</p>
 </div>
 <div class="card" id="ok">
-<h2>Cadastro pronto</h2>
-<p>Falta só enviar o arquivo para a organização.</p>
+<h2 id="ok_t">Cadastro pronto</h2>
+<p id="ok_p">Falta só enviar o arquivo para a organização.</p>
+<div id="ok_envio" style="display:none"></div>
+<div id="manual">
 <button id="compartilhar" type="button">Enviar (WhatsApp, e-mail...)</button>
 <button id="baixar" type="button" class="sec">Baixar o arquivo</button>
 <div id="extra"></div>
 <p class="aviso" id="dica">Se o botão de enviar não abrir, baixe o arquivo e mande para a organização pelo WhatsApp ou e-mail.</p>
+</div>
 <button id="novo" type="button" class="sec">Preencher outro cadastro</button>
 </div>
 </main>
 <script>
-var CFG = {"app": "motiro", "titulo": "Motirô · Cadastro de carteirinha", "cor": "#111111", "whatsapp": "", "email": "", "campos": [{"id": "nome", "rotulo": "Nome completo", "obrig": true}, {"id": "apelido", "rotulo": "Apelido"}, {"id": "tem_numero", "rotulo": "Você já tem número de filiação?", "tipo": "select", "opcoes": [["", ""], ["Não", "Não"], ["Sim", "Sim"]], "obrig": true}, {"id": "numero", "rotulo": "Número de filiação", "se": {"tem_numero": "Sim"}, "obrig": true, "ph": "Digite o número ou escreva: não lembro"}, {"id": "nascimento", "rotulo": "Data de nascimento", "tipo": "date", "obrig": true, "max": "2026-12-31"}, {"id": "sexo", "rotulo": "Sexo", "tipo": "select", "opcoes": [["", ""], ["Feminino", "Feminino"], ["Masculino", "Masculino"]], "obrig": true}, {"id": "sangue", "rotulo": "Tipo sanguíneo", "tipo": "select", "opcoes": [["", ""], ["A+", "A+"], ["A-", "A-"], ["B+", "B+"], ["B-", "B-"], ["AB+", "AB+"], ["AB-", "AB-"], ["O+", "O+"], ["O-", "O-"]]}, {"id": "desde_mes", "rotulo": "Pratica desde (mês)", "tipo": "select", "opcoes": [["1", "Janeiro"], ["2", "Fevereiro"], ["3", "Março"], ["4", "Abril"], ["5", "Maio"], ["6", "Junho"], ["7", "Julho"], ["8", "Agosto"], ["9", "Setembro"], ["10", "Outubro"], ["11", "Novembro"], ["12", "Dezembro"]], "obrig": true, "padrao": "1"}, {"id": "desde_ano", "rotulo": "Pratica desde (ano)", "tipo": "number", "obrig": true, "min": 1950, "ph": "Ex.: 2001"}, {"id": "modalidade", "rotulo": "Modalidade", "padrao": "Capoeira", "obrig": true}, {"id": "graduacao", "rotulo": "Graduação", "obrig": true}, {"id": "nivel", "rotulo": "Nível", "ph": "Ex.: Aluno, Instrutor, Professor..."}, {"id": "nucleo", "rotulo": "Núcleo", "tipo": "select", "opcoes": [["", ""], ["Centro", "Centro"], ["Cidade Nova", "Cidade Nova"], ["Ipiranga", "Ipiranga"]], "obrig": true}, {"id": "professor", "rotulo": "Professor", "tipo": "select", "se": {"nucleo": "Centro"}, "opcoes": [["", "Nenhum"], ["Maryposa", "Maryposa"], ["Tingaúna", "Tingaúna"]]}, {"id": "telefone", "rotulo": "WhatsApp (com DDD)", "ph": "(86) 99999-9999", "tipo": "tel", "obrig": true}, {"id": "email", "rotulo": "E-mail", "tipo": "email"}, {"id": "foto", "rotulo": "Foto", "tipo": "foto", "obrig": true}]};
+var CFG = {"app": "motiro", "titulo": "Motirô · Cadastro de carteirinha", "cor": "#111111", "whatsapp": "", "email": "", "campos": [{"id": "nome", "rotulo": "Nome completo", "obrig": true}, {"id": "apelido", "rotulo": "Apelido"}, {"id": "tem_numero", "rotulo": "Você já tem número de filiação?", "tipo": "select", "opcoes": [["", ""], ["Não", "Não"], ["Sim", "Sim"]], "obrig": true}, {"id": "numero", "rotulo": "Número de filiação", "se": {"tem_numero": "Sim"}, "obrig": true, "ph": "Digite o número ou escreva: não lembro"}, {"id": "nascimento", "rotulo": "Data de nascimento", "tipo": "date", "obrig": true, "max": "2026-12-31"}, {"id": "sexo", "rotulo": "Sexo", "tipo": "select", "opcoes": [["", ""], ["Feminino", "Feminino"], ["Masculino", "Masculino"]], "obrig": true}, {"id": "sangue", "rotulo": "Tipo sanguíneo", "tipo": "select", "opcoes": [["", ""], ["A+", "A+"], ["A-", "A-"], ["B+", "B+"], ["B-", "B-"], ["AB+", "AB+"], ["AB-", "AB-"], ["O+", "O+"], ["O-", "O-"]]}, {"id": "desde_mes", "rotulo": "Pratica desde (mês)", "tipo": "select", "opcoes": [["1", "Janeiro"], ["2", "Fevereiro"], ["3", "Março"], ["4", "Abril"], ["5", "Maio"], ["6", "Junho"], ["7", "Julho"], ["8", "Agosto"], ["9", "Setembro"], ["10", "Outubro"], ["11", "Novembro"], ["12", "Dezembro"]], "obrig": true, "padrao": "1"}, {"id": "desde_ano", "rotulo": "Pratica desde (ano)", "tipo": "number", "obrig": true, "min": 1950, "ph": "Ex.: 2001"}, {"id": "modalidade", "rotulo": "Modalidade", "padrao": "Capoeira", "obrig": true}, {"id": "graduacao", "rotulo": "Graduação", "obrig": true}, {"id": "nivel", "rotulo": "Nível", "ph": "Ex.: Aluno, Instrutor, Professor..."}, {"id": "nucleo", "rotulo": "Núcleo", "tipo": "select", "opcoes": [["", ""], ["Centro", "Centro"], ["Cidade Nova", "Cidade Nova"], ["Ipiranga", "Ipiranga"]], "obrig": true}, {"id": "professor", "rotulo": "Professor", "tipo": "select", "se": {"nucleo": "Centro"}, "opcoes": [["", "Nenhum"], ["Maryposa", "Maryposa"], ["Tingaúna", "Tingaúna"]]}, {"id": "telefone", "rotulo": "WhatsApp (com DDD)", "ph": "(86) 99999-9999", "tipo": "tel", "obrig": true}, {"id": "email", "rotulo": "E-mail", "tipo": "email"}, {"id": "foto", "rotulo": "Foto", "tipo": "foto", "obrig": true}], "envio": "https://script.google.com/macros/s/AKfycbwmZStO5-zHu6zr2AImtTRLt_6ghjyUyBLSFxbcvWdIs6jVNQdYwIICln6jW60IHAOY/exec"};
 var foto = null;           // dataURL JPEG já reduzida
 var arquivo = null;
 
@@ -119,6 +122,28 @@ function concluir(){
   if(CFG.whatsapp){ var a=el('a',{href:'https://wa.me/'+CFG.whatsapp+'?text='+encodeURIComponent('Olá! Segue meu cadastro para a carteirinha ('+d.nome+'). Vou anexar o arquivo.'),target:'_blank'}); a.innerHTML='<button type="button" class="sec">Abrir o WhatsApp da organização</button>'; ex.appendChild(a); }
   if(CFG.email){ var b=el('a',{href:'mailto:'+CFG.email+'?subject='+encodeURIComponent('Cadastro para carteirinha - '+d.nome)}); b.innerHTML='<button type="button" class="sec">Abrir e-mail para '+CFG.email+'</button>'; ex.appendChild(b); }
   window.scrollTo(0,0);
+  if(CFG.envio) enviarOnline(blob);
+}
+function modoManual(){ document.getElementById('ok_envio').style.display='none'; document.getElementById('ok_t').textContent='Cadastro pronto'; document.getElementById('ok_p').style.display=''; document.getElementById('manual').style.display=''; }
+function enviarOnline(blob){
+  var man=document.getElementById('manual'), ev=document.getElementById('ok_envio'), t=document.getElementById('ok_t'), p=document.getElementById('ok_p');
+  man.style.display='none'; p.style.display='none'; t.textContent='Enviando...'; ev.style.display='block'; ev.innerHTML='<p>Aguarde, enviando o seu cadastro.</p>';
+  var ctl=(typeof AbortController!=='undefined')? new AbortController():null, tm=setTimeout(function(){ if(ctl) ctl.abort(); },45000);
+  fetch(CFG.envio,{method:'POST',body:blob,headers:{'Content-Type':'text/plain;charset=utf-8'},signal:ctl?ctl.signal:undefined})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      clearTimeout(tm);
+      if(j && j.ok){ t.textContent='Cadastro enviado!'; ev.innerHTML='<p>A organização já recebeu os seus dados. Não é preciso enviar mais nada.</p>'; }
+      else { falhaEnvio(); }
+    })
+    .catch(function(){ clearTimeout(tm); falhaEnvio(); });
+}
+function falhaEnvio(){
+  var ev=document.getElementById('ok_envio');
+  document.getElementById('ok_t').textContent='Não consegui enviar';
+  ev.innerHTML='<p>Não foi possível enviar agora. Envie o arquivo abaixo para a organização.</p><button type="button" class="sec" id="tentar">Tentar enviar de novo</button>';
+  document.getElementById('manual').style.display='';
+  document.getElementById('tentar').addEventListener('click',function(){ enviarOnline(arquivo); });
 }
 function baixar(){ var u=URL.createObjectURL(arquivo); var a=document.createElement('a'); a.href=u; a.download=arquivo.name; document.body.appendChild(a); a.click(); setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u);},500); }
 function compartilhar(){
@@ -129,5 +154,6 @@ document.getElementById('enviar').addEventListener('click',concluir);
 document.getElementById('compartilhar').addEventListener('click',compartilhar);
 document.getElementById('baixar').addEventListener('click',baixar);
 document.getElementById('novo').addEventListener('click',function(){ location.reload(); });
+if(CFG.envio){ document.getElementById('aviso_final').textContent='Ao concluir, o seu cadastro é enviado direto para a organização.'; }
 monta();
 </script></body></html>
