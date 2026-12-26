@@ -17,6 +17,7 @@ input:focus,select:focus{outline:2px solid #001496;border-color:#001496}
 .row{display:flex;gap:10px}.row>div{flex:1}
 .chk{display:flex;gap:18px;margin-top:6px}.chk label{font-weight:400;margin:0;display:flex;align-items:center;gap:6px}
 .chk input{width:auto}
+.chkv{flex-direction:column;gap:10px}.chkv label{align-items:flex-start}.chkv input{margin-top:3px}
 .erro{color:#b00020;font-size:.85rem;margin-top:3px;display:none}
 .campo.invalido .erro{display:block}.campo.invalido input,.campo.invalido select{border-color:#b00020}
 button{width:100%;padding:14px;border:0;border-radius:8px;background:#001496;color:#fff;font-size:1.05rem;font-weight:600;margin-top:18px;cursor:pointer}
@@ -26,7 +27,7 @@ button.sec{background:#fff;color:#001496;border:2px solid #001496}
 #ok{display:none;text-align:center}
 #ok h2{color:#001496}
 </style></head><body>
-<header><h1>FECAPI · Cadastro de filiação</h1><p>Preencha seus dados para a carteirinha</p></header>
+<header><h1>FECAPI · Cadastro de filiação</h1><p id="sub">Preencha seus dados para a carteirinha</p></header>
 <main>
 <div class="card" id="form"><div id="campos"></div>
 <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin-top:18px"><input type="checkbox" id="lgpd" style="width:auto;margin-top:4px"><span>Autorizo o uso destes dados e da foto apenas para emitir e enviar a minha carteirinha.</span></label>
@@ -64,12 +65,15 @@ function monta(){
     var lab=el('label',{'for':'f_'+c.id}, c.rotulo+(c.obrig?'':' <small>(opcional)</small>')); w.appendChild(lab);
     var inp;
     if(c.tipo==='select'){ inp=el('select',{id:'f_'+c.id}); (c.opcoes||[]).forEach(function(o){ var v=(typeof o==='object')?o[0]:o, t=(typeof o==='object')?o[1]:o; inp.appendChild(el('option',{value:v},t||'Selecione...')); }); }
-    else if(c.tipo==='multi'){ inp=el('div',{'class':'chk',id:'f_'+c.id}); c.opcoes.forEach(function(o,i){ var l=el('label'); var cb=el('input',{type:'checkbox',value:o[0],'data-g':c.id}); if(c.padrao&&c.padrao.indexOf(o[0])>=0) cb.checked=true; l.appendChild(cb); l.appendChild(document.createTextNode(' '+o[1])); inp.appendChild(l); cb.addEventListener('change',atualiza); }); }
+    else if(c.tipo==='multi'){ inp=el('div',{'class':'chk'+(c.vertical?' chkv':''),id:'f_'+c.id}); c.opcoes.forEach(function(o,i){ var l=el('label'); var cb=el('input',{type:'checkbox',value:o[0],'data-g':c.id}); if(c.padrao&&c.padrao.indexOf(o[0])>=0) cb.checked=true; l.appendChild(cb); l.appendChild(document.createTextNode(' '+o[1])); inp.appendChild(l); cb.addEventListener('change',atualiza); }); }
     else if(c.tipo==='foto'){ inp=el('input',{type:'file',accept:'image/*',id:'f_'+c.id}); inp.addEventListener('change',lerFoto); }
+    else if(c.tipo==='arquivo'){ inp=el('input',{type:'file',accept:'image/*,application/pdf',id:'f_'+c.id}); inp.addEventListener('change',lerComprovante); }
     else { inp=el('input',{type:c.tipo||'text',id:'f_'+c.id}); if(c.max) inp.setAttribute('max',c.max); if(c.ph) inp.setAttribute('placeholder',c.ph); if(c.padrao!==undefined) inp.value=c.padrao; if(c.tipo==='number'){ if(c.min!==undefined) inp.setAttribute('min',c.min); inp.setAttribute('inputmode','numeric'); } }
     if(c.tipo==='select'&&c.padrao!==undefined) inp.value=c.padrao;
     w.appendChild(inp);
     if(c.tipo==='foto'){ w.appendChild(el('img',{id:'prev'})); w.appendChild(el('div',{'class':'aviso'},'Foto de frente, de preferência com fundo claro.')); }
+    if(c.tipo==='arquivo'){ w.appendChild(el('div',{'class':'aviso',id:'prev_arq'},c.dica||'Foto (será reduzida) ou PDF de até 3 MB.')); }
+    if(c.busca){ var bb=el('button',{type:'button','class':'sec',id:'btn_busca'},'Buscar meus dados'); bb.style.marginTop='8px'; bb.addEventListener('click',buscarCodigo); w.appendChild(bb); w.appendChild(el('div',{'class':'aviso',id:'msg_busca'},c.dica||'')); }
     w.appendChild(el('div',{'class':'erro',id:'e_'+c.id},'Preencha este campo.'));
     box.appendChild(w);
     inp.addEventListener('input',atualiza);
@@ -92,20 +96,49 @@ function lerFoto(ev){
   r.readAsDataURL(f);
 }
 
+var comprov = null;       // {nome,tipo,dados}
+function lerComprovante(ev){
+  var f=ev.target.files[0]; comprov=null; var p=document.getElementById('prev_arq'); if(!f) return;
+  if(f.type==='application/pdf'){
+    if(f.size>3*1024*1024){ alert('O PDF tem mais de 3 MB. Tire uma foto do comprovante ou envie um arquivo menor.'); ev.target.value=''; return; }
+    var r=new FileReader(); r.onload=function(){ comprov={nome:f.name,tipo:'application/pdf',dados:r.result}; p.textContent='Arquivo anexado: '+f.name; }; r.readAsDataURL(f); return;
+  }
+  var r2=new FileReader(); r2.onload=function(){ var im=new Image(); im.onload=function(){
+      var m=1600, w=im.width, h=im.height, s=Math.min(1,m/Math.max(w,h)); var cv=document.createElement('canvas'); cv.width=Math.round(w*s); cv.height=Math.round(h*s);
+      var cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(im,0,0,cv.width,cv.height);
+      comprov={nome:(f.name||'comprovante')+'.jpg',tipo:'image/jpeg',dados:cv.toDataURL('image/jpeg',0.82)}; p.textContent='Comprovante anexado.'; };
+    im.onerror=function(){ alert('Não consegui ler este arquivo. Tente outro.'); }; im.src=r2.result; }; r2.readAsDataURL(f);
+}
+function buscarCodigo(){
+  var cod=(document.getElementById('f_codigo').value||'').trim().toUpperCase(), msg=document.getElementById('msg_busca');
+  if(!/^[0-9A-F]{4}-?[0-9A-F]{4}$/.test(cod)){ msg.textContent='Digite o CÓD. que está na carteirinha (ex.: 9F3A-61C0).'; return; }
+  if(cod.indexOf('-')<0) cod=cod.slice(0,4)+'-'+cod.slice(4);
+  document.getElementById('f_codigo').value=cod; msg.textContent='Buscando...';
+  fetch('fecapi_dados/'+encodeURIComponent(cod)+'.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
+    ['nome','apelido','nascimento','graduacao','grupo','sexo','cidade','uf','tecnico','professor'].forEach(function(k){ var e=document.getElementById('f_'+k); if(e && d[k]) e.value=d[k]; });
+    if(d.funcao==='Técnico'||d.funcao==='Técnico(a)'){ }
+    msg.textContent='Dados preenchidos. Confira e complete o que faltar.';
+    var im=new Image(); im.onload=function(){ var cv=document.createElement('canvas'); cv.width=im.width; cv.height=im.height; var cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(im,0,0);
+      foto=cv.toDataURL('image/jpeg',0.9); var p=document.getElementById('prev'); if(p){ p.src=foto; p.style.display='block'; } };
+    im.src='fecapi_fotos/'+encodeURIComponent(cod)+'.jpg'+(d.fv?'?v='+d.fv:'');
+    atualiza();
+  }).catch(function(){ msg.textContent='Não encontrei esse código. Confira na carteirinha ou preencha os dados manualmente.'; });
+}
 function valida(){
   var ok=true, dados={};
   CFG.campos.forEach(function(c){
     var w=document.getElementById('c_'+c.id); w.classList.remove('invalido'); var msg='Preencha este campo.';
     if(!visivel(c)) return;
-    var v=valor(c.id), vazio=(c.tipo==='foto')? !foto : (Array.isArray(v)? v.length===0 : v==='');
+    var v=valor(c.id), vazio=(c.tipo==='foto')? !foto : (c.tipo==='arquivo')? !comprov : (Array.isArray(v)? v.length===0 : v==='');
     var bad=false;
     if(vazio && c.obrig) bad=true;
     if(!vazio && c.id==='cpf' && !cpfValido(v)){ bad=true; msg='CPF inválido.'; }
+    if(!vazio && c.tipo==='number' && c.min!==undefined && Number(v)<c.min){ bad=true; msg=(c.id==='desde_ano')?'Informe o ano com 4 números (ex.: 2001).':'Valor inválido (mínimo '+c.min+').'; }
     if(!vazio && c.id==='email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){ bad=true; msg='E-mail inválido.'; }
     if(!vazio && c.id==='telefone'){ var d=v.replace(/\D/g,'').replace(/^0+/,''); if(!(d.length===10||d.length===11||((d.length===12||d.length===13)&&d.slice(0,2)==='55'))){ bad=true; msg='Informe DDD + número.'; } }
     if(c.id==='cpf' && vazio && !c.obrig){ var nasc=valor('nascimento'); if(nasc && idade(nasc)>=18){ bad=true; msg='Maior de idade precisa informar o CPF.'; } }
     if(bad){ ok=false; w.classList.add('invalido'); document.getElementById('e_'+c.id).textContent=msg; }
-    else if(c.tipo!=='foto') dados[c.id]=v;
+    else if(c.tipo!=='foto' && c.tipo!=='arquivo') dados[c.id]=v;
   });
   var l=document.getElementById('lgpd').checked; document.getElementById('c_lgpd').classList.toggle('invalido',!l); if(!l) ok=false;
   if(!ok){ var p=document.querySelector('.invalido'); if(p) p.scrollIntoView({behavior:'smooth',block:'center'}); return null; }
@@ -115,6 +148,7 @@ function nomeArq(d){ var n=(d.nome||'cadastro').normalize('NFD').replace(/[\u030
 function concluir(){
   var d=valida(); if(!d) return;
   var obj={app:CFG.app,versao:1,gerado:new Date().toISOString(),dados:d,foto:foto};
+  if(comprov) obj.comprovante=comprov;
   var blob=new Blob([JSON.stringify(obj)],{type:'application/json'});
   arquivo=new File([blob],nomeArq(d),{type:'application/json'});
   document.getElementById('form').style.display='none'; document.getElementById('ok').style.display='block';
@@ -154,6 +188,10 @@ document.getElementById('enviar').addEventListener('click',concluir);
 document.getElementById('compartilhar').addEventListener('click',compartilhar);
 document.getElementById('baixar').addEventListener('click',baixar);
 document.getElementById('novo').addEventListener('click',function(){ location.reload(); });
+if(CFG.botao) document.getElementById('enviar').textContent=CFG.botao;
+if(CFG.subtitulo) document.getElementById('sub').textContent=CFG.subtitulo;
+if(CFG.prazo){ var hj=new Date(), iso=hj.getFullYear()+'-'+('0'+(hj.getMonth()+1)).slice(-2)+'-'+('0'+hj.getDate()).slice(-2);
+  if(iso>CFG.prazo){ document.getElementById('form').innerHTML='<h2>Inscrições encerradas</h2><p>O prazo de inscrição terminou em '+CFG.prazo.split('-').reverse().join('/')+'.</p>'; } }
 if(CFG.envio){ document.getElementById('aviso_final').textContent='Ao concluir, o seu cadastro é enviado direto para a organização.'; }
 monta();
 </script></body></html>
