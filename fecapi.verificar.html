@@ -38,6 +38,7 @@ function br(iso){var p=iso.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
     var html='<h2>'+(valida?'Filiação válida até '+br(c[2]):'Filiação '+esc(c[1])+' vencida em '+br(c[2]))+'</h2>'+
       '<img class="foto" src="fecapi_fotos/'+encodeURIComponent(hx)+'.jpg" alt="" onerror="this.style.display=\'none\'">';
     if(d.nome) html+='<div class="linha"><b>NOME</b>'+esc(d.nome)+'</div>';
+    if(d.apelido) html+='<div class="linha"><b>APELIDO</b>'+esc(d.apelido)+'</div>';
     html+='<div class="linha"><b>NÚMERO</b>'+esc(('0000'+c[0]).slice(-4))+'</div>'+
       '<div class="linha"><b>FILIAÇÃO</b>'+esc(c[1])+'</div>'+
       '<div class="linha"><b>CÓDIGO</b>'+esc(hx)+'</div>';
