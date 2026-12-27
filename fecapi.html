@@ -17,6 +17,7 @@ input:focus,select:focus{outline:2px solid #001496;border-color:#001496}
 .row{display:flex;gap:10px}.row>div{flex:1}
 .chk{display:flex;gap:18px;margin-top:6px}.chk label{font-weight:400;margin:0;display:flex;align-items:center;gap:6px}
 .chk input{width:auto}
+.travado{background:#eef0f5!important;color:#444}
 .chkv{flex-direction:column;gap:10px}.chkv label{align-items:flex-start}.chkv input{margin-top:3px}
 .erro{color:#b00020;font-size:.85rem;margin-top:3px;display:none}
 .campo.invalido .erro{display:block}.campo.invalido input,.campo.invalido select{border-color:#b00020}
@@ -49,7 +50,7 @@ button.sec{background:#fff;color:#001496;border:2px solid #001496}
 </div>
 </main>
 <script>
-var CFG = {"app": "fecapi", "titulo": "FECAPI · Cadastro de filiação", "cor": "#001496", "whatsapp": "", "email": "fecapioficial@gmail.com", "campos": [{"id": "funcoes", "rotulo": "Cadastrar como", "tipo": "multi", "opcoes": [["Atleta", "Atleta"], ["Técnico", "Técnico(a)"]], "padrao": ["Atleta"], "obrig": true}, {"id": "nome", "rotulo": "Nome completo", "obrig": true}, {"id": "apelido", "rotulo": "Apelido"}, {"id": "tem_numero", "rotulo": "Você já tem número de filiação?", "tipo": "select", "opcoes": [["", ""], ["Não", "Não"], ["Sim", "Sim"]], "obrig": true}, {"id": "numero", "rotulo": "Número de filiação", "se": {"tem_numero": "Sim"}, "obrig": true, "ph": "Digite o número ou escreva: não lembro"}, {"id": "nascimento", "rotulo": "Data de nascimento", "tipo": "date", "obrig": true, "max": "2026-12-31"}, {"id": "cpf", "rotulo": "CPF", "ph": "000.000.000-00", "tipo": "text"}, {"id": "sexo", "rotulo": "Sexo", "tipo": "select", "opcoes": [["", ""], ["Feminino", "Feminino"], ["Masculino", "Masculino"]], "obrig": true}, {"id": "graduacao", "rotulo": "Graduação", "obrig": true}, {"id": "categoria", "rotulo": "Categoria", "se": {"funcoes": "Atleta"}, "ph": "Ex.: Peso Médio Masculino"}, {"id": "tecnico", "rotulo": "Técnico(a) do atleta", "se": {"funcoes": "Atleta"}}, {"id": "grupo", "rotulo": "Grupo / academia", "obrig": true}, {"id": "professor", "rotulo": "Professor / mestre responsável", "obrig": true}, {"id": "cidade", "rotulo": "Cidade", "obrig": true}, {"id": "uf", "rotulo": "UF", "tipo": "select", "opcoes": [["PI", "PI"], ["MA", "MA"], ["CE", "CE"], ["PE", "PE"], ["BA", "BA"], ["TO", "TO"], ["PA", "PA"], ["AC", "AC"], ["AL", "AL"], ["AM", "AM"], ["AP", "AP"], ["DF", "DF"], ["ES", "ES"], ["GO", "GO"], ["MG", "MG"], ["MS", "MS"], ["MT", "MT"], ["PB", "PB"], ["PR", "PR"], ["RJ", "RJ"], ["RN", "RN"], ["RO", "RO"], ["RR", "RR"], ["RS", "RS"], ["SC", "SC"], ["SE", "SE"], ["SP", "SP"]], "padrao": "PI", "obrig": true}, {"id": "telefone", "rotulo": "WhatsApp (com DDD)", "ph": "(86) 99999-9999", "tipo": "tel", "obrig": true}, {"id": "email", "rotulo": "E-mail", "tipo": "email"}, {"id": "sangue", "rotulo": "Tipo sanguíneo", "tipo": "select", "opcoes": [["", ""], ["A+", "A+"], ["A-", "A-"], ["B+", "B+"], ["B-", "B-"], ["AB+", "AB+"], ["AB-", "AB-"], ["O+", "O+"], ["O-", "O-"]]}, {"id": "emergencia", "rotulo": "Contato de emergência", "ph": "Nome e telefone"}, {"id": "foto", "rotulo": "Foto", "tipo": "foto", "obrig": true}], "envio": "https://script.google.com/macros/s/AKfycbwmZStO5-zHu6zr2AImtTRLt_6ghjyUyBLSFxbcvWdIs6jVNQdYwIICln6jW60IHAOY/exec"};
+var CFG = {"app": "fecapi", "titulo": "FECAPI · Cadastro de filiação", "cor": "#001496", "whatsapp": "", "email": "fecapioficial@gmail.com", "campos": [{"id": "funcoes", "rotulo": "Cadastrar como", "tipo": "multi", "opcoes": [["Atleta", "Atleta"], ["Técnico", "Técnico(a)"]], "padrao": ["Atleta"], "obrig": true}, {"id": "nome", "rotulo": "Nome completo", "obrig": true}, {"id": "apelido", "rotulo": "Apelido"}, {"id": "tem_numero", "rotulo": "Você já tem número de filiação?", "tipo": "select", "opcoes": [["", ""], ["Não", "Não"], ["Sim", "Sim"]], "obrig": true}, {"id": "numero", "rotulo": "Número de filiação", "se": {"tem_numero": "Sim"}, "obrig": true, "ph": "Digite o número ou escreva: não lembro"}, {"id": "nascimento", "rotulo": "Data de nascimento", "tipo": "date", "obrig": true, "max": "2026-12-31"}, {"id": "cpf", "rotulo": "CPF", "ph": "000.000.000-00", "tipo": "text"}, {"id": "sexo", "rotulo": "Sexo", "tipo": "select", "opcoes": [["", ""], ["Feminino", "Feminino"], ["Masculino", "Masculino"]], "obrig": true}, {"id": "graduacao", "rotulo": "Graduação", "obrig": true}, {"id": "categoria", "rotulo": "Categoria", "se": {"funcoes": "Atleta"}, "ph": "Ex.: Peso Médio Masculino"}, {"id": "tecnico", "rotulo": "Técnico(a) do atleta", "se": {"funcoes": "Atleta"}}, {"id": "grupo", "rotulo": "Grupo / academia", "obrig": true}, {"id": "professor", "rotulo": "Professor / mestre responsável", "obrig": true}, {"id": "cidade", "rotulo": "Cidade", "obrig": true}, {"id": "uf", "rotulo": "UF", "tipo": "select", "opcoes": [["PI", "PI"], ["MA", "MA"], ["CE", "CE"], ["PE", "PE"], ["BA", "BA"], ["TO", "TO"], ["PA", "PA"], ["AC", "AC"], ["AL", "AL"], ["AM", "AM"], ["AP", "AP"], ["DF", "DF"], ["ES", "ES"], ["GO", "GO"], ["MG", "MG"], ["MS", "MS"], ["MT", "MT"], ["PB", "PB"], ["PR", "PR"], ["RJ", "RJ"], ["RN", "RN"], ["RO", "RO"], ["RR", "RR"], ["RS", "RS"], ["SC", "SC"], ["SE", "SE"], ["SP", "SP"]], "padrao": "PI", "obrig": true}, {"id": "telefone", "rotulo": "WhatsApp (com DDD)", "ph": "(86) 99999-9999", "tipo": "tel", "obrig": true}, {"id": "email", "rotulo": "E-mail", "tipo": "email"}, {"id": "sangue", "rotulo": "Tipo sanguíneo", "tipo": "select", "opcoes": [["", ""], ["A+", "A+"], ["A-", "A-"], ["B+", "B+"], ["B-", "B-"], ["AB+", "AB+"], ["AB-", "AB-"], ["O+", "O+"], ["O-", "O-"]]}, {"id": "emergencia", "rotulo": "Contato de emergência", "ph": "Nome e telefone"}, {"id": "documento", "rotulo": "Documento de identidade (RG/CNH) ou certidão de nascimento", "tipo": "arquivo", "obrig": true, "dica": "Frente e verso na mesma foto, ou um PDF de até 3 MB. Serve para conferir seu nome, CPF e nascimento; fica só com a organização."}, {"id": "foto", "rotulo": "Foto", "tipo": "foto", "obrig": true}], "envio": "https://script.google.com/macros/s/AKfycbwmZStO5-zHu6zr2AImtTRLt_6ghjyUyBLSFxbcvWdIs6jVNQdYwIICln6jW60IHAOY/exec"};
 var foto = null;           // dataURL JPEG já reduzida
 var arquivo = null;
 
@@ -67,13 +68,13 @@ function monta(){
     if(c.tipo==='select'){ inp=el('select',{id:'f_'+c.id}); (c.opcoes||[]).forEach(function(o){ var v=(typeof o==='object')?o[0]:o, t=(typeof o==='object')?o[1]:o; inp.appendChild(el('option',{value:v},t||'Selecione...')); }); }
     else if(c.tipo==='multi'){ inp=el('div',{'class':'chk'+(c.vertical?' chkv':''),id:'f_'+c.id}); c.opcoes.forEach(function(o,i){ var l=el('label'); var cb=el('input',{type:'checkbox',value:o[0],'data-g':c.id}); if(c.padrao&&c.padrao.indexOf(o[0])>=0) cb.checked=true; l.appendChild(cb); l.appendChild(document.createTextNode(' '+o[1])); inp.appendChild(l); cb.addEventListener('change',atualiza); }); }
     else if(c.tipo==='foto'){ inp=el('input',{type:'file',accept:'image/*',id:'f_'+c.id}); inp.addEventListener('change',lerFoto); }
-    else if(c.tipo==='arquivo'){ inp=el('input',{type:'file',accept:'image/*,application/pdf',id:'f_'+c.id}); inp.addEventListener('change',lerComprovante); }
-    else { inp=el('input',{type:c.tipo||'text',id:'f_'+c.id}); if(c.max) inp.setAttribute('max',c.max); if(c.ph) inp.setAttribute('placeholder',c.ph); if(c.padrao!==undefined) inp.value=c.padrao; if(c.tipo==='number'){ if(c.min!==undefined) inp.setAttribute('min',c.min); inp.setAttribute('inputmode','numeric'); } }
+    else if(c.tipo==='arquivo'){ inp=el('input',{type:'file',accept:'image/*,application/pdf',id:'f_'+c.id}); inp.addEventListener('change',lerArquivo); }
+    else { inp=el('input',{type:c.tipo||'text',id:'f_'+c.id}); if(c.max) inp.setAttribute('max',c.max); if(c.ph) inp.setAttribute('placeholder',c.ph); if(c.padrao!==undefined) inp.value=c.padrao; if(c.fixo){ inp.readOnly=true; inp.classList.add('travado'); } if(c.tipo==='number'){ if(c.min!==undefined) inp.setAttribute('min',c.min); inp.setAttribute('inputmode','numeric'); } }
     if(c.tipo==='select'&&c.padrao!==undefined) inp.value=c.padrao;
     w.appendChild(inp);
     if(c.tipo==='foto'){ w.appendChild(el('img',{id:'prev'})); w.appendChild(el('div',{'class':'aviso'},'Foto de frente, de preferência com fundo claro.')); }
-    if(c.tipo==='arquivo'){ w.appendChild(el('div',{'class':'aviso',id:'prev_arq'},c.dica||'Foto (será reduzida) ou PDF de até 3 MB.')); }
-    if(c.busca){ var bb=el('button',{type:'button','class':'sec',id:'btn_busca'},'Buscar meus dados'); bb.style.marginTop='8px'; bb.addEventListener('click',buscarCodigo); w.appendChild(bb); w.appendChild(el('div',{'class':'aviso',id:'msg_busca'},c.dica||'')); }
+    if(c.tipo==='arquivo'){ w.appendChild(el('div',{'class':'aviso',id:'prev_'+c.id},c.dica||'Foto (será reduzida) ou PDF de até 3 MB.')); }
+    if(c.busca){ var bb=el('button',{type:'button','class':'sec',id:'btn_busca'},'Buscar meus dados'); bb.style.marginTop='8px'; bb.addEventListener('click',buscarCodigo); w.appendChild(bb); w.appendChild(el('div',{'class':'aviso',id:'msg_busca'},c.dica||'')); var mc=el('div',{'class':'aviso',id:'msg_central'},CFG.avisoCentral||'Os seus dados de CPF, nascimento, e-mail, WhatsApp e contato de emergência já estão na central da FECAPI. Os campos preenchidos acima só podem ser alterados pela central.'); mc.style.display='none'; mc.style.fontWeight='600'; w.appendChild(mc); inp.addEventListener('input',function(){ if(achouCod) aplicaCentral(false); }); }
     w.appendChild(el('div',{'class':'erro',id:'e_'+c.id},'Preencha este campo.'));
     box.appendChild(w);
     inp.addEventListener('input',atualiza);
@@ -83,7 +84,7 @@ function monta(){
 function valor(id){ var c=CFG.campos.filter(function(x){return x.id===id;})[0]; var e=document.getElementById('f_'+id); if(!e) return '';
   if(c.tipo==='multi'){ return Array.prototype.map.call(e.querySelectorAll('input:checked'),function(i){return i.value;}); }
   return (e.value||'').trim(); }
-function atualiza(){ CFG.campos.forEach(function(c){ var w=document.getElementById('c_'+c.id); if(!c.se) return; var ok=true; for(var k in c.se){ var v=valor(k); ok = ok && (Array.isArray(v)? v.indexOf(c.se[k])>=0 : v===c.se[k]); } w.style.display=ok?'':'none'; }); }
+function atualiza(){ CFG.campos.forEach(function(c){ var w=document.getElementById('c_'+c.id); if(!c.se && !c.sem) return; var ok=true; for(var k in (c.se||{})){ var v=valor(k); var qs=Array.isArray(c.se[k])?c.se[k]:[c.se[k]]; ok = ok && qs.some(function(q){ return Array.isArray(v)? v.indexOf(q)>=0 : v===q; }); } for(var k2 in (c.sem||{})){ var v2=valor(k2); if(Array.isArray(v2)? v2.indexOf(c.sem[k2])>=0 : v2===c.sem[k2]) ok=false; } w.style.display=ok?'':'none'; }); }
 function visivel(c){ return document.getElementById('c_'+c.id).style.display!=='none'; }
 
 function lerFoto(ev){
@@ -96,18 +97,29 @@ function lerFoto(ev){
   r.readAsDataURL(f);
 }
 
-var comprov = null;       // {nome,tipo,dados}
-function lerComprovante(ev){
-  var f=ev.target.files[0]; comprov=null; var p=document.getElementById('prev_arq'); if(!f) return;
+var arqs = {};       // id do campo -> {nome,tipo,dados}
+function lerArquivo(ev){
+  var id=ev.target.id.slice(2), f=ev.target.files[0]; delete arqs[id]; var p=document.getElementById('prev_'+id); if(!f) return;
   if(f.type==='application/pdf'){
-    if(f.size>3*1024*1024){ alert('O PDF tem mais de 3 MB. Tire uma foto do comprovante ou envie um arquivo menor.'); ev.target.value=''; return; }
-    var r=new FileReader(); r.onload=function(){ comprov={nome:f.name,tipo:'application/pdf',dados:r.result}; p.textContent='Arquivo anexado: '+f.name; }; r.readAsDataURL(f); return;
+    if(f.size>3*1024*1024){ alert('O PDF tem mais de 3 MB. Tire uma foto ou envie um arquivo menor.'); ev.target.value=''; return; }
+    var r=new FileReader(); r.onload=function(){ arqs[id]={nome:f.name,tipo:'application/pdf',dados:r.result}; p.textContent='Arquivo anexado: '+f.name; }; r.readAsDataURL(f); return;
   }
   var r2=new FileReader(); r2.onload=function(){ var im=new Image(); im.onload=function(){
       var m=1600, w=im.width, h=im.height, s=Math.min(1,m/Math.max(w,h)); var cv=document.createElement('canvas'); cv.width=Math.round(w*s); cv.height=Math.round(h*s);
       var cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(im,0,0,cv.width,cv.height);
-      comprov={nome:(f.name||'comprovante')+'.jpg',tipo:'image/jpeg',dados:cv.toDataURL('image/jpeg',0.82)}; p.textContent='Comprovante anexado.'; };
+      arqs[id]={nome:(f.name||id)+'.jpg',tipo:'image/jpeg',dados:cv.toDataURL('image/jpeg',0.82)}; p.textContent='Arquivo anexado.'; };
     im.onerror=function(){ alert('Não consegui ler este arquivo. Tente outro.'); }; im.src=r2.result; }; r2.readAsDataURL(f);
+}
+var achouCod=false;
+function aplicaCentral(b){
+  achouCod=b;
+  CFG.campos.forEach(function(c){
+    var w=document.getElementById('c_'+c.id), e=document.getElementById('f_'+c.id);
+    if(c.central && w) w.style.display=b?'none':'';
+    if(c.trava && e){ var tv=b && e.value!==''; if(e.tagName==='SELECT') e.disabled=tv; else e.readOnly=tv; e.classList.toggle('travado',tv); }
+  });
+  var m=document.getElementById('msg_central'); if(m) m.style.display=b?'':'none';
+  if(!b){ var fi=document.getElementById('f_foto'); if(fi) fi.style.display=''; }
 }
 function buscarCodigo(){
   var cod=(document.getElementById('f_codigo').value||'').trim().toUpperCase(), msg=document.getElementById('msg_busca');
@@ -115,21 +127,21 @@ function buscarCodigo(){
   if(cod.indexOf('-')<0) cod=cod.slice(0,4)+'-'+cod.slice(4);
   document.getElementById('f_codigo').value=cod; msg.textContent='Buscando...';
   fetch('fecapi_dados/'+encodeURIComponent(cod)+'.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
-    ['nome','apelido','nascimento','graduacao','grupo','sexo','cidade','uf','tecnico','professor'].forEach(function(k){ var e=document.getElementById('f_'+k); if(e && d[k]) e.value=d[k]; });
+    ['nome','apelido','graduacao','grupo','sexo','cidade','uf','tecnico','professor','sangue'].forEach(function(k){ var e=document.getElementById('f_'+k); if(e && d[k]) e.value=d[k]; });
     if(d.funcao==='Técnico'||d.funcao==='Técnico(a)'){ }
-    msg.textContent='Dados preenchidos. Confira e complete o que faltar.';
+    msg.textContent='Dados preenchidos a partir da sua carteirinha.'; aplicaCentral(true);
     var im=new Image(); im.onload=function(){ var cv=document.createElement('canvas'); cv.width=im.width; cv.height=im.height; var cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(im,0,0);
-      foto=cv.toDataURL('image/jpeg',0.9); var p=document.getElementById('prev'); if(p){ p.src=foto; p.style.display='block'; } };
+      foto=cv.toDataURL('image/jpeg',0.9); var p=document.getElementById('prev'); if(p){ p.src=foto; p.style.display='block'; } var fi=document.getElementById('f_foto'); if(fi && achouCod) fi.style.display='none'; };
     im.src='fecapi_fotos/'+encodeURIComponent(cod)+'.jpg'+(d.fv?'?v='+d.fv:'');
     atualiza();
-  }).catch(function(){ msg.textContent='Não encontrei esse código. Confira na carteirinha ou preencha os dados manualmente.'; });
+  }).catch(function(){ aplicaCentral(false); msg.textContent='Não encontrei esse código. Confira na carteirinha ou preencha os dados manualmente.'; });
 }
 function valida(){
   var ok=true, dados={};
   CFG.campos.forEach(function(c){
     var w=document.getElementById('c_'+c.id); w.classList.remove('invalido'); var msg='Preencha este campo.';
     if(!visivel(c)) return;
-    var v=valor(c.id), vazio=(c.tipo==='foto')? !foto : (c.tipo==='arquivo')? !comprov : (Array.isArray(v)? v.length===0 : v==='');
+    var v=valor(c.id), vazio=(c.tipo==='foto')? !foto : (c.tipo==='arquivo')? !arqs[c.id] : (Array.isArray(v)? v.length===0 : v==='');
     var bad=false;
     if(vazio && c.obrig) bad=true;
     if(!vazio && c.id==='cpf' && !cpfValido(v)){ bad=true; msg='CPF inválido.'; }
@@ -148,7 +160,7 @@ function nomeArq(d){ var n=(d.nome||'cadastro').normalize('NFD').replace(/[\u030
 function concluir(){
   var d=valida(); if(!d) return;
   var obj={app:CFG.app,versao:1,gerado:new Date().toISOString(),dados:d,foto:foto};
-  if(comprov) obj.comprovante=comprov;
+  CFG.campos.forEach(function(c){ if(c.tipo==='arquivo' && arqs[c.id] && visivel(c)) obj[c.id]=arqs[c.id]; });
   var blob=new Blob([JSON.stringify(obj)],{type:'application/json'});
   arquivo=new File([blob],nomeArq(d),{type:'application/json'});
   document.getElementById('form').style.display='none'; document.getElementById('ok').style.display='block';
