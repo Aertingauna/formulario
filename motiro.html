@@ -17,6 +17,7 @@ input:focus,select:focus{outline:2px solid #111111;border-color:#111111}
 .row{display:flex;gap:10px}.row>div{flex:1}
 .chk{display:flex;gap:18px;margin-top:6px}.chk label{font-weight:400;margin:0;display:flex;align-items:center;gap:6px}
 .chk input{width:auto}
+.travado{background:#eef0f5!important;color:#444}
 .chkv{flex-direction:column;gap:10px}.chkv label{align-items:flex-start}.chkv input{margin-top:3px}
 .erro{color:#b00020;font-size:.85rem;margin-top:3px;display:none}
 .campo.invalido .erro{display:block}.campo.invalido input,.campo.invalido select{border-color:#b00020}
@@ -49,7 +50,7 @@ button.sec{background:#fff;color:#111111;border:2px solid #111111}
 </div>
 </main>
 <script>
-var CFG = {"app": "motiro", "titulo": "Motirô · Cadastro de carteirinha", "cor": "#111111", "whatsapp": "", "email": "", "campos": [{"id": "nome", "rotulo": "Nome completo", "obrig": true}, {"id": "apelido", "rotulo": "Apelido"}, {"id": "tem_numero", "rotulo": "Você já tem número de filiação?", "tipo": "select", "opcoes": [["", ""], ["Não", "Não"], ["Sim", "Sim"]], "obrig": true}, {"id": "numero", "rotulo": "Número de filiação", "se": {"tem_numero": "Sim"}, "obrig": true, "ph": "Digite o número ou escreva: não lembro"}, {"id": "nascimento", "rotulo": "Data de nascimento", "tipo": "date", "obrig": true, "max": "2026-12-31"}, {"id": "sexo", "rotulo": "Sexo", "tipo": "select", "opcoes": [["", ""], ["Feminino", "Feminino"], ["Masculino", "Masculino"]], "obrig": true}, {"id": "sangue", "rotulo": "Tipo sanguíneo", "tipo": "select", "opcoes": [["", ""], ["A+", "A+"], ["A-", "A-"], ["B+", "B+"], ["B-", "B-"], ["AB+", "AB+"], ["AB-", "AB-"], ["O+", "O+"], ["O-", "O-"]]}, {"id": "desde_mes", "rotulo": "Pratica desde (mês)", "tipo": "select", "opcoes": [["1", "Janeiro"], ["2", "Fevereiro"], ["3", "Março"], ["4", "Abril"], ["5", "Maio"], ["6", "Junho"], ["7", "Julho"], ["8", "Agosto"], ["9", "Setembro"], ["10", "Outubro"], ["11", "Novembro"], ["12", "Dezembro"]], "obrig": true, "padrao": "1"}, {"id": "desde_ano", "rotulo": "Pratica desde (ano)", "tipo": "number", "obrig": true, "min": 1950, "ph": "Ex.: 2001"}, {"id": "modalidade", "rotulo": "Modalidade", "padrao": "Capoeira", "obrig": true}, {"id": "graduacao", "rotulo": "Graduação", "obrig": true}, {"id": "nivel", "rotulo": "Nível", "ph": "Ex.: Aluno, Instrutor, Professor..."}, {"id": "nucleo", "rotulo": "Núcleo", "tipo": "select", "opcoes": [["", ""], ["Centro", "Centro"], ["Cidade Nova", "Cidade Nova"], ["Ipiranga", "Ipiranga"]], "obrig": true}, {"id": "professor", "rotulo": "Professor", "tipo": "select", "se": {"nucleo": "Centro"}, "opcoes": [["", "Nenhum"], ["Maryposa", "Maryposa"], ["Tingaúna", "Tingaúna"]]}, {"id": "telefone", "rotulo": "WhatsApp (com DDD)", "ph": "(86) 99999-9999", "tipo": "tel", "obrig": true}, {"id": "email", "rotulo": "E-mail", "tipo": "email"}, {"id": "foto", "rotulo": "Foto", "tipo": "foto", "obrig": true}], "envio": "https://script.google.com/macros/s/AKfycbwmZStO5-zHu6zr2AImtTRLt_6ghjyUyBLSFxbcvWdIs6jVNQdYwIICln6jW60IHAOY/exec"};
+var CFG = {"app": "motiro", "titulo": "Motirô · Cadastro de carteirinha", "cor": "#111111", "whatsapp": "", "email": "", "campos": [{"id": "nome", "rotulo": "Nome completo", "obrig": true}, {"id": "modalidade", "rotulo": "Modalidade", "tipo": "multi", "vertical": true, "padrao": ["Capoeira"], "obrig": true, "opcoes": [["Capoeira", "Capoeira"], ["Teatro", "Teatro"], ["Colaborador(a)", "Colaborador(a)"], ["Oficina da Leitura", "Oficina da Leitura"], ["BCJ", "BCJ"]]}, {"id": "apelido", "rotulo": "Apelido", "se": {"modalidade": "Capoeira"}}, {"id": "tem_numero", "rotulo": "Você já tem número de filiação?", "tipo": "select", "opcoes": [["", ""], ["Não", "Não"], ["Sim", "Sim"]], "obrig": true}, {"id": "numero", "rotulo": "Número de filiação", "se": {"tem_numero": "Sim"}, "obrig": true, "ph": "Digite o número ou escreva: não lembro"}, {"id": "nascimento", "rotulo": "Data de nascimento", "tipo": "date", "obrig": true, "max": "2026-12-31"}, {"id": "sexo", "rotulo": "Sexo", "tipo": "select", "opcoes": [["", ""], ["Feminino", "Feminino"], ["Masculino", "Masculino"]], "obrig": true}, {"id": "sangue", "rotulo": "Tipo sanguíneo", "tipo": "select", "opcoes": [["", ""], ["A+", "A+"], ["A-", "A-"], ["B+", "B+"], ["B-", "B-"], ["AB+", "AB+"], ["AB-", "AB-"], ["O+", "O+"], ["O-", "O-"]]}, {"id": "desde_mes", "rotulo": "Pratica desde (mês)", "tipo": "select", "opcoes": [["1", "Janeiro"], ["2", "Fevereiro"], ["3", "Março"], ["4", "Abril"], ["5", "Maio"], ["6", "Junho"], ["7", "Julho"], ["8", "Agosto"], ["9", "Setembro"], ["10", "Outubro"], ["11", "Novembro"], ["12", "Dezembro"]], "obrig": true, "padrao": "1"}, {"id": "desde_ano", "rotulo": "Pratica desde (ano)", "tipo": "number", "obrig": true, "min": 1950, "ph": "Ex.: 2001"}, {"id": "graduacao", "rotulo": "Graduação", "obrig": true, "se": {"modalidade": "Capoeira"}}, {"id": "nivel", "rotulo": "Nível", "ph": "Ex.: Aluno, Instrutor, Professor...", "se": {"modalidade": "Capoeira"}}, {"id": "nucleo", "rotulo": "Núcleo", "tipo": "select", "opcoes": [["", ""], ["Centro", "Centro"], ["Cidade Nova", "Cidade Nova"], ["Ipiranga", "Ipiranga"]], "obrig": true}, {"id": "professor", "rotulo": "Professor", "tipo": "select", "se": {"nucleo": "Centro", "modalidade": "Capoeira"}, "opcoes": [["", "Nenhum"], ["Maryposa", "Maryposa"], ["Tingaúna", "Tingaúna"]]}, {"id": "coordenacao", "rotulo": "Coordenação", "padrao": "Yarema Alves", "fixo": true, "se": {"modalidade": ["Oficina da Leitura", "BCJ"]}}, {"id": "telefone", "rotulo": "WhatsApp (com DDD)", "ph": "(86) 99999-9999", "tipo": "tel", "obrig": true}, {"id": "email", "rotulo": "E-mail", "tipo": "email"}, {"id": "foto", "rotulo": "Foto", "tipo": "foto", "obrig": true}], "envio": "https://script.google.com/macros/s/AKfycbwmZStO5-zHu6zr2AImtTRLt_6ghjyUyBLSFxbcvWdIs6jVNQdYwIICln6jW60IHAOY/exec"};
 var foto = null;           // dataURL JPEG já reduzida
 var arquivo = null;
 
@@ -68,12 +69,12 @@ function monta(){
     else if(c.tipo==='multi'){ inp=el('div',{'class':'chk'+(c.vertical?' chkv':''),id:'f_'+c.id}); c.opcoes.forEach(function(o,i){ var l=el('label'); var cb=el('input',{type:'checkbox',value:o[0],'data-g':c.id}); if(c.padrao&&c.padrao.indexOf(o[0])>=0) cb.checked=true; l.appendChild(cb); l.appendChild(document.createTextNode(' '+o[1])); inp.appendChild(l); cb.addEventListener('change',atualiza); }); }
     else if(c.tipo==='foto'){ inp=el('input',{type:'file',accept:'image/*',id:'f_'+c.id}); inp.addEventListener('change',lerFoto); }
     else if(c.tipo==='arquivo'){ inp=el('input',{type:'file',accept:'image/*,application/pdf',id:'f_'+c.id}); inp.addEventListener('change',lerComprovante); }
-    else { inp=el('input',{type:c.tipo||'text',id:'f_'+c.id}); if(c.max) inp.setAttribute('max',c.max); if(c.ph) inp.setAttribute('placeholder',c.ph); if(c.padrao!==undefined) inp.value=c.padrao; if(c.tipo==='number'){ if(c.min!==undefined) inp.setAttribute('min',c.min); inp.setAttribute('inputmode','numeric'); } }
+    else { inp=el('input',{type:c.tipo||'text',id:'f_'+c.id}); if(c.max) inp.setAttribute('max',c.max); if(c.ph) inp.setAttribute('placeholder',c.ph); if(c.padrao!==undefined) inp.value=c.padrao; if(c.fixo){ inp.readOnly=true; inp.classList.add('travado'); } if(c.tipo==='number'){ if(c.min!==undefined) inp.setAttribute('min',c.min); inp.setAttribute('inputmode','numeric'); } }
     if(c.tipo==='select'&&c.padrao!==undefined) inp.value=c.padrao;
     w.appendChild(inp);
     if(c.tipo==='foto'){ w.appendChild(el('img',{id:'prev'})); w.appendChild(el('div',{'class':'aviso'},'Foto de frente, de preferência com fundo claro.')); }
     if(c.tipo==='arquivo'){ w.appendChild(el('div',{'class':'aviso',id:'prev_arq'},c.dica||'Foto (será reduzida) ou PDF de até 3 MB.')); }
-    if(c.busca){ var bb=el('button',{type:'button','class':'sec',id:'btn_busca'},'Buscar meus dados'); bb.style.marginTop='8px'; bb.addEventListener('click',buscarCodigo); w.appendChild(bb); w.appendChild(el('div',{'class':'aviso',id:'msg_busca'},c.dica||'')); }
+    if(c.busca){ var bb=el('button',{type:'button','class':'sec',id:'btn_busca'},'Buscar meus dados'); bb.style.marginTop='8px'; bb.addEventListener('click',buscarCodigo); w.appendChild(bb); w.appendChild(el('div',{'class':'aviso',id:'msg_busca'},c.dica||'')); var mc=el('div',{'class':'aviso',id:'msg_central'},CFG.avisoCentral||'Os seus dados de CPF, nascimento, e-mail, WhatsApp e contato de emergência já estão na central da FECAPI. Os campos preenchidos acima só podem ser alterados pela central.'); mc.style.display='none'; mc.style.fontWeight='600'; w.appendChild(mc); inp.addEventListener('input',function(){ if(achouCod) aplicaCentral(false); }); }
     w.appendChild(el('div',{'class':'erro',id:'e_'+c.id},'Preencha este campo.'));
     box.appendChild(w);
     inp.addEventListener('input',atualiza);
@@ -83,7 +84,7 @@ function monta(){
 function valor(id){ var c=CFG.campos.filter(function(x){return x.id===id;})[0]; var e=document.getElementById('f_'+id); if(!e) return '';
   if(c.tipo==='multi'){ return Array.prototype.map.call(e.querySelectorAll('input:checked'),function(i){return i.value;}); }
   return (e.value||'').trim(); }
-function atualiza(){ CFG.campos.forEach(function(c){ var w=document.getElementById('c_'+c.id); if(!c.se) return; var ok=true; for(var k in c.se){ var v=valor(k); ok = ok && (Array.isArray(v)? v.indexOf(c.se[k])>=0 : v===c.se[k]); } w.style.display=ok?'':'none'; }); }
+function atualiza(){ CFG.campos.forEach(function(c){ var w=document.getElementById('c_'+c.id); if(!c.se && !c.sem) return; var ok=true; for(var k in (c.se||{})){ var v=valor(k); var qs=Array.isArray(c.se[k])?c.se[k]:[c.se[k]]; ok = ok && qs.some(function(q){ return Array.isArray(v)? v.indexOf(q)>=0 : v===q; }); } for(var k2 in (c.sem||{})){ var v2=valor(k2); if(Array.isArray(v2)? v2.indexOf(c.sem[k2])>=0 : v2===c.sem[k2]) ok=false; } w.style.display=ok?'':'none'; }); }
 function visivel(c){ return document.getElementById('c_'+c.id).style.display!=='none'; }
 
 function lerFoto(ev){
@@ -109,20 +110,31 @@ function lerComprovante(ev){
       comprov={nome:(f.name||'comprovante')+'.jpg',tipo:'image/jpeg',dados:cv.toDataURL('image/jpeg',0.82)}; p.textContent='Comprovante anexado.'; };
     im.onerror=function(){ alert('Não consegui ler este arquivo. Tente outro.'); }; im.src=r2.result; }; r2.readAsDataURL(f);
 }
+var achouCod=false;
+function aplicaCentral(b){
+  achouCod=b;
+  CFG.campos.forEach(function(c){
+    var w=document.getElementById('c_'+c.id), e=document.getElementById('f_'+c.id);
+    if(c.central && w) w.style.display=b?'none':'';
+    if(c.trava && e){ var tv=b && e.value!==''; if(e.tagName==='SELECT') e.disabled=tv; else e.readOnly=tv; e.classList.toggle('travado',tv); }
+  });
+  var m=document.getElementById('msg_central'); if(m) m.style.display=b?'':'none';
+  if(!b){ var fi=document.getElementById('f_foto'); if(fi) fi.style.display=''; }
+}
 function buscarCodigo(){
   var cod=(document.getElementById('f_codigo').value||'').trim().toUpperCase(), msg=document.getElementById('msg_busca');
   if(!/^[0-9A-F]{4}-?[0-9A-F]{4}$/.test(cod)){ msg.textContent='Digite o CÓD. que está na carteirinha (ex.: 9F3A-61C0).'; return; }
   if(cod.indexOf('-')<0) cod=cod.slice(0,4)+'-'+cod.slice(4);
   document.getElementById('f_codigo').value=cod; msg.textContent='Buscando...';
   fetch('fecapi_dados/'+encodeURIComponent(cod)+'.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
-    ['nome','apelido','nascimento','graduacao','grupo','sexo','cidade','uf','tecnico','professor'].forEach(function(k){ var e=document.getElementById('f_'+k); if(e && d[k]) e.value=d[k]; });
+    ['nome','apelido','graduacao','grupo','sexo','cidade','uf','tecnico','professor','sangue'].forEach(function(k){ var e=document.getElementById('f_'+k); if(e && d[k]) e.value=d[k]; });
     if(d.funcao==='Técnico'||d.funcao==='Técnico(a)'){ }
-    msg.textContent='Dados preenchidos. Confira e complete o que faltar.';
+    msg.textContent='Dados preenchidos a partir da sua carteirinha.'; aplicaCentral(true);
     var im=new Image(); im.onload=function(){ var cv=document.createElement('canvas'); cv.width=im.width; cv.height=im.height; var cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(im,0,0);
-      foto=cv.toDataURL('image/jpeg',0.9); var p=document.getElementById('prev'); if(p){ p.src=foto; p.style.display='block'; } };
+      foto=cv.toDataURL('image/jpeg',0.9); var p=document.getElementById('prev'); if(p){ p.src=foto; p.style.display='block'; } var fi=document.getElementById('f_foto'); if(fi && achouCod) fi.style.display='none'; };
     im.src='fecapi_fotos/'+encodeURIComponent(cod)+'.jpg'+(d.fv?'?v='+d.fv:'');
     atualiza();
-  }).catch(function(){ msg.textContent='Não encontrei esse código. Confira na carteirinha ou preencha os dados manualmente.'; });
+  }).catch(function(){ aplicaCentral(false); msg.textContent='Não encontrei esse código. Confira na carteirinha ou preencha os dados manualmente.'; });
 }
 function valida(){
   var ok=true, dados={};
