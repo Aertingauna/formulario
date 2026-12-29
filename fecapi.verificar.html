@@ -35,6 +35,15 @@ function br(iso){var p=iso.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
     var hoje=new Date(); var iso=hoje.getFullYear()+'-'+('0'+(hoje.getMonth()+1)).slice(-2)+'-'+('0'+hoje.getDate()).slice(-2);
     var valida=(c[2]>=iso);
     var d={}; try{var r=await fetch('fecapi_dados/'+encodeURIComponent(hx)+'.json',{cache:'no-store'}); if(r.ok) d=await r.json();}catch(e){}
+    if(d.ativo===false) return mostra('erro','<h2>Carteirinha inativa</h2><p>O cadastro desta carteirinha está inativo no momento. Procure a organização da FECAPI para regularizar.</p>'+
+      (d.nome?'<div class="linha"><b>NOME</b>'+esc(d.nome)+'</div>':'')+
+      '<div class="linha"><b>NÚMERO</b>'+esc(('0000'+c[0]).slice(-4))+'</div>'+
+      '<div class="linha"><b>CÓDIGO</b>'+esc(hx)+'</div>');
+    if(!valida) return mostra('erro','<h2>Carteirinha inativa</h2><p>A filiação venceu em '+br(c[2])+'. Para voltar a valer, é preciso renovar a filiação com a FECAPI.</p>'+
+      (d.nome?'<div class="linha"><b>NOME</b>'+esc(d.nome)+'</div>':'')+
+      '<div class="linha"><b>NÚMERO</b>'+esc(('0000'+c[0]).slice(-4))+'</div>'+
+      '<div class="linha"><b>FILIAÇÃO</b>'+esc(c[1])+'</div>'+
+      '<div class="linha"><b>CÓDIGO</b>'+esc(hx)+'</div>');
     var html='<h2>'+(valida?'Filiação válida até '+br(c[2]):'Filiação '+esc(c[1])+' vencida em '+br(c[2]))+'</h2>'+
       '<img class="foto" src="fecapi_fotos/'+encodeURIComponent(hx)+'.jpg'+(d.fv?'?v='+d.fv:'')+'" alt="" onerror="this.style.display=\'none\'">';
     if(d.nome) html+='<div class="linha"><b>NOME</b>'+esc(d.nome)+'</div>';
