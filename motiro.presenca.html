@@ -41,13 +41,15 @@ body.totem .res .nome{font-size:2.3rem}body.totem .res h2{font-size:1.3rem}
  </div>
  <div class="col">
   <div class="res vazio" id="res">Aponte a câmera para o QR code da carteirinha.</div>
-  <div class="cont"><div><b id="cHoje">0</b>presenças hoje</div><div><b id="cFila">0</b>a enviar</div></div>
+  <div class="cont"><div><b id="cHoje">0</b><span id="cHojeL">presenças hoje</span></div><div><b id="cFila">0</b>a enviar</div></div>
   <button class="sec" id="btnenv">Enviar agora</button>
   <div class="nota" id="nota"></div>
   <div class="lista" id="lista"></div>
+  <button class="sec" id="btnlimpa" style="font-weight:600;font-size:.85rem;padding:10px">Limpar a lista deste aparelho</button>
+  <div class="nota" id="limpanota"></div>
  </div>
 </div>
-<div class="nota" style="text-align:center;margin:6px 0 18px">Página de presença versão 01/01/2027-PL</div>
+<div class="nota" style="text-align:center;margin:6px 0 18px">Página de presença versão 02/01/2027-PO</div>
 </div>
 <script>
 var CHAVE={"kty": "EC", "crv": "P-256", "x": "bAdZ3CtKt3LCDMOxwWn1eBJaWFzymGhVDZsLqYilw1E", "y": "TLMK_KFBX66ddXNs-BozVLYIovQ8kRaiiWsPV60YDpk"}, ENVIO="https://script.google.com/macros/s/AKfycbwmZStO5-zHu6zr2AImtTRLt_6ghjyUyBLSFxbcvWdIs6jVNQdYwIICln6jW60IHAOY/exec", AGENDA=[{"n": "Oficina da Leitura", "dias": [3], "a": "18:30", "f": "20:30"}, {"n": "Capoeira Motirô - Centro", "dias": [1, 4], "a": "19:00", "f": "21:30"}, {"n": "Capoeira Motirô - Cidade Nova", "dias": [0, 5], "a": "17:00", "f": "19:00"}, {"n": "Capoeira Motirô - Ipiranga", "dias": [2, 4], "a": "18:30", "f": "20:00"}, {"n": "Brincando e Crescendo Juntos", "dias": [4], "a": "16:30", "f": "18:00"}, {"n": "teste 2", "data": "2027-01-01", "a": "22:50", "f": "23:40"}], TOL=30;
@@ -87,8 +89,9 @@ var DICA=TOTEM?'Aproxime a carteirinha da câmera.':'Aponte a câmera para o QR 
 function dica(){var e=$('res');e.className='res vazio';e.innerHTML=DICA;}
 function mostra(cl,html){var e=$('res');e.className='res '+cl;e.innerHTML=html; if(tmReset) clearTimeout(tmReset); tmReset=setTimeout(dica,4500); }
 function painel(){
-  var hoje=iso(new Date()).slice(0,10), n=0, h='';
-  for(var i=hist.length-1;i>=0;i--){ if(hist[i].t.slice(0,10)===hoje){ n++; if(n<=10) h+='<div>'+esc(hist[i].nome)+'<span>'+hm(hist[i].t)+'</span></div>'; } }
+  var hoje=iso(new Date()).slice(0,10), n=0, h='', aa=ativAgora(new Date()), an=aa?aa.n:'';
+  $('cHojeL').textContent=an?'presenças nesta atividade':'presenças fora de atividade hoje';
+  for(var i=hist.length-1;i>=0;i--){ if(hist[i].t.slice(0,10)===hoje && (hist[i].a||'')===an){ n++; if(n<=10) h+='<div>'+esc(hist[i].nome)+'<span>'+hm(hist[i].t)+'</span></div>'; } }
   $('cHoje').textContent=n; $('cFila').textContent=fila.length; $('lista').innerHTML=h;
   $('pinbox').style.display=PIN?'none':'block';
   $('nota').textContent=fila.length?'Há presenças ainda não enviadas. Elas ficam guardadas neste aparelho e são enviadas quando houver internet.':'';
@@ -112,11 +115,15 @@ async function processar(texto){
   var r=await verifica(texto);
   if(!r){ mostra('erro','<h2>Carteirinha não reconhecida</h2><div class="peq">Este QR code não é de uma carteirinha da Motirô.</div>'); beep(false); return 'invalido'; }
   var d=new Date(), t=iso(d), a=ativAgora(d);
+  var an=a?a.n:'';
   for(var i=hist.length-1;i>=0;i--){
-    if(hist[i].i===r.i){ var antes=new Date(hist[i].t.replace('T',' ').replace(/-/g,'/')); if((d-antes)<120*60000){
-      mostra('ja','<h2>Já registrado</h2><div class="nome">'+esc(r.nome)+'</div><div class="peq">Presença das '+hm(hist[i].t)+'</div>'); beep(false); return 'ja'; } break; }
+    if(hist[i].i===r.i && hist[i].t.slice(0,10)===t.slice(0,10) && (hist[i].a||'')===an){
+      var antes=new Date(hist[i].t.replace('T',' ').replace(/-/g,'/'));
+      if(an!=='' || (d-antes)<120*60000){      // na atividade: uma presença por dia; fora de atividade: 2 horas
+        mostra('ja','<h2>Já registrado</h2><div class="nome">'+esc(r.nome)+'</div><div class="peq">Presença das '+hm(hist[i].t)+(an?' · '+esc(an):'')+'</div>'); beep(false); return 'ja'; }
+    }
   }
-  fila.push({i:r.i,t:t,m:MODO}); hist.push({i:r.i,nome:r.nome,t:t});
+  fila.push({i:r.i,t:t,m:MODO}); hist.push({i:r.i,nome:r.nome,t:t,a:an});
   if(hist.length>400) hist=hist.slice(-400);
   lsset('mp_fila',fila); lsset('mp_hist',hist);
   mostra('ok','<h2>Presença registrada</h2><div class="nome">'+esc(r.nome)+'</div><div class="peq">'+hm(t)+(a?' · '+esc(a.n):'')+'</div>');
@@ -139,8 +146,16 @@ function enviar(){
      else if(j&&j.erro==='pin'){ PIN=''; lsset('mp_pin',''); painel(); mostra('erro','<h2>PIN incorreto</h2><div class="peq">As presenças continuam guardadas. Digite o PIN certo.</div>'); }
    }).catch(function(){ clearTimeout(tm); enviando=false; });
 }
-setInterval(enviar,20000); window.addEventListener('online',enviar); setInterval(atualizaAtiv,30000);
+setInterval(enviar,20000); window.addEventListener('online',enviar); setInterval(function(){atualizaAtiv();painel();},30000);
 $('btnenv').onclick=function(){enviar();};
+var tmLimpa=null;
+$('btnlimpa').onclick=function(){
+  var b=this;
+  if(!b.dataset.conf){ b.dataset.conf='1'; b.textContent='Toque de novo para confirmar'; tmLimpa=setTimeout(function(){ b.dataset.conf=''; b.textContent='Limpar a lista deste aparelho'; },4000); return; }
+  clearTimeout(tmLimpa); b.dataset.conf=''; b.textContent='Limpar a lista deste aparelho';
+  hist=[]; lsset('mp_hist',hist); ultimo={t:'',q:0}; painel();
+  $('limpanota').textContent=fila.length?'Lista limpa. '+fila.length+' presença(s) ainda serão enviadas ao Google.':'Lista limpa. Isso não apaga nada no Google nem no programa.';
+};
 $('pinok').onclick=function(){var v=$('pin').value.trim(); if(v){PIN=v;lsset('mp_pin',v);painel();enviar();}};
 $('leitor').addEventListener('keydown',function(e){ if(e.key==='Enter'){ var v=this.value; this.value=''; if(v.trim()) processar(v.trim()); }});
 var stream=null, loop=null, det=null;
