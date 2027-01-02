@@ -20,7 +20,7 @@ button.sec{background:#2a2a2a;color:#fff}
 .res h2{margin:0 0 6px;font-size:1.15rem}.res .nome{font-size:1.6rem;font-weight:800;line-height:1.15}.res .peq{font-size:.95rem;margin-top:6px;opacity:.9}
 .res img.foto{width:84px;height:112px;object-fit:cover;border-radius:8px;margin-bottom:10px;background:#0002}
 .cont{display:flex;gap:8px;margin:6px 0}.cont div{flex:1;background:#1b1b1b;border-radius:10px;padding:10px;text-align:center;font-size:.8rem;color:#9aa}.cont b{display:block;font-size:1.4rem;color:#fff}
-.lista{margin:8px 0 10px;font-size:.95rem}.lista div{padding:7px 2px;border-bottom:1px solid #222;display:flex;justify-content:space-between;gap:10px}.lista span{color:#9aa;white-space:nowrap}
+.lista{margin:8px 0 10px;font-size:.95rem}.lista div{padding:7px 2px;border-bottom:1px solid #222;display:flex;justify-content:space-between;gap:10px}.lista span{color:#9aa;white-space:nowrap}.lista div.x{color:#f0a0a0}
 input{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#151515;color:#fff;margin:4px 0}
 .nota{font-size:.78rem;color:#7a8;margin:4px 2px}
 .pin{display:none}
@@ -43,7 +43,8 @@ input{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid #
   <div class="nota" id="limpanota"></div>
  </div>
 </div>
-<div class="nota" style="text-align:center;margin:6px 0 18px">Página de check-in versão 02/01/2027-KF</div>
+<div class="nota" id="sitnota" style="text-align:center;margin:6px 0 0"></div>
+<div class="nota" style="text-align:center;margin:6px 0 18px">Página de check-in versão 02/01/2027-KH</div>
 </div>
 <script>
 var CHAVE={"kty": "EC", "crv": "P-256", "x": "2WMLWDVIisywjAIoB3PfsM3jDpBI2ZT-Yy7LyZaRb_I", "y": "RubB-MpASmoSUY_zQUvva2XWQoKhp2V3G57ku0p-6-8"}, ENVIO="https://script.google.com/macros/s/AKfycbxyGMOLGVe3sFHbTbrm0x7kO5INpa3_TA7u2Loe1-OkL72XZWnrFllipgZ8tUgPdPjY/exec";
@@ -62,6 +63,9 @@ var PIN=params.k||ls('ck_pin',''); if(params.k) lsset('ck_pin',params.k);
 var TOTEM=(params.m==='c'); if(TOTEM) document.body.className='totem';
 var FRENTE=ls('ck_frente',false), wl=null, tmReset=null, stream=null, loop=null, det=null;
 var fila=ls('ck_fila',[]), hist=ls('ck_hist',[]);
+var SIT=null, SITT='';
+function carregaSit(){ fetch('checkin_situacao.json?v='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){ SIT=j.d||{}; SITT=j.gerado||''; painel(); }).catch(function(){ painel(); }); }
+carregaSit(); setInterval(carregaSit,60000);
 function travaTela(){ try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(function(l){wl=l;}).catch(function(){}); }catch(e){} }
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&stream) travaTela(); });
 var DICA='Aponte a câmera para o QR code da carteirinha.';
@@ -69,9 +73,10 @@ function dica(){var e=$('res');e.className='res';e.innerHTML=DICA;}
 function mostra(cl,html){var e=$('res');e.className='res '+cl;e.innerHTML=html; if(tmReset) clearTimeout(tmReset); tmReset=setTimeout(dica,5000);}
 function painel(){
   var hoje=iso(new Date()).slice(0,10), n=0, h='';
-  for(var i=hist.length-1;i>=0;i--){ if(hist[i].t.slice(0,10)===hoje){ n++; if(n<=10) h+='<div>'+esc(hist[i].nome)+'<span>'+hm(hist[i].t)+'</span></div>'; } }
+  for(var i=hist.length-1;i>=0;i--){ if(hist[i].t.slice(0,10)===hoje){ n++; if(n<=10) h+='<div'+(hist[i].x?' class="x"':'')+'>'+esc(hist[i].nome)+'<span>'+(hist[i].x?esc(hist[i].x)+' · ':'')+hm(hist[i].t)+'</span></div>'; } }
   $('cHoje').textContent=n; $('cFila').textContent=fila.length; $('lista').innerHTML=h;
   $('pinbox').style.display=PIN?'none':'block';
+  $('sitnota').textContent=SIT?('Situação dos atletas de '+(SITT?hm(SITT)+' de '+br(SITT.slice(0,10)):'')+'.'):'Situação dos atletas indisponível: as leituras continuam sendo registradas e a mesa confere depois.';
   $('nota').textContent=fila.length?(errEnvio||'Há check-ins ainda não enviados. Ficam guardados neste aparelho e são enviados quando houver internet.'):'';
 }
 async function verifica(texto){
@@ -105,11 +110,19 @@ async function processar(texto){
     if(hist[i].c===r.cod && hist[i].t.slice(0,10)===hoje){
       mostra('ja',foto+'<div class="nome">'+esc(nome)+'</div><h2>Já leu a carteirinha</h2><div class="peq">Às '+hm(hist[i].t)+'</div>'); beep(false); return 'ja'; }
   }
-  fila.push({c:r.cod,n:r.n,t:t}); hist.push({c:r.cod,nome:nome,t:t});
+  var sit=SIT?SIT[r.cod]:null, cl='ok', tit='Check-in liberado', obs='', rot='', bom=true;
+  if(SIT){
+    if(!sit){ cl='erro'; tit='Sem inscrição como atleta'; obs='Encaminhe à mesa do check-in.'; rot='sem inscrição'; bom=false; }
+    else if(sit.s==='pag'){ cl='erro'; tit='Pagamento pendente'; obs='Encaminhe à mesa do check-in.'; rot='pagamento pendente'; bom=false; }
+    else if(sit.s==='doc'){ cl='erro'; tit='Documentação pendente'; obs=(sit.m?sit.m.charAt(0).toUpperCase()+sit.m.slice(1)+'. ':'')+'Encaminhe à mesa do check-in.'; rot='documentação'; bom=false; }
+    else if(sit.s==='cad'){ cl='erro'; tit=(sit.m?sit.m.charAt(0).toUpperCase()+sit.m.slice(1):'Cadastro com pendência'); obs='Encaminhe à mesa do check-in.'; rot=sit.m||'cadastro'; bom=false; }
+    else if(sit.c){ obs=sit.c; }
+  } else { tit='Leitura registrada'; }
+  fila.push({c:r.cod,n:r.n,t:t}); hist.push({c:r.cod,nome:nome,t:t,x:rot});
   if(hist.length>800) hist=hist.slice(-800);
   lsset('ck_fila',fila); lsset('ck_hist',hist);
-  mostra('ok',foto+'<h2>Leitura registrada</h2><div class="nome">'+esc(nome)+'</div><div class="peq">'+(dados.apelido?esc(dados.apelido)+' · ':'')+(dados.grupo?esc(dados.grupo)+' · ':'')+hm(t)+'</div>');
-  beep(true); painel(); enviar(); return 'ok';
+  mostra(cl,foto+'<h2>'+esc(tit)+'</h2><div class="nome">'+esc(nome)+'</div><div class="peq">'+(obs?esc(obs)+' · ':'')+(dados.apelido?esc(dados.apelido)+' · ':'')+(dados.grupo?esc(dados.grupo)+' · ':'')+hm(t)+'</div>');
+  beep(bom); painel(); enviar(); return bom?'ok':(sit?sit.s:'sem');
 }
 window.processar=processar;
 var ac=null;
