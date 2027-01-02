@@ -43,7 +43,7 @@ input{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid #
   <div class="nota" id="limpanota"></div>
  </div>
 </div>
-<div class="nota" style="text-align:center;margin:6px 0 18px">Página de check-in versão 02/01/2027-KC</div>
+<div class="nota" style="text-align:center;margin:6px 0 18px">Página de check-in versão 02/01/2027-KF</div>
 </div>
 <script>
 var CHAVE={"kty": "EC", "crv": "P-256", "x": "2WMLWDVIisywjAIoB3PfsM3jDpBI2ZT-Yy7LyZaRb_I", "y": "RubB-MpASmoSUY_zQUvva2XWQoKhp2V3G57ku0p-6-8"}, ENVIO="https://script.google.com/macros/s/AKfycbyGGa-USF7sUjcQLT5ARhAdxn2LgIrqgrEyidZH8HkiGbiVLirffP_7c5FilDTDoM2Q/exec";
@@ -72,7 +72,7 @@ function painel(){
   for(var i=hist.length-1;i>=0;i--){ if(hist[i].t.slice(0,10)===hoje){ n++; if(n<=10) h+='<div>'+esc(hist[i].nome)+'<span>'+hm(hist[i].t)+'</span></div>'; } }
   $('cHoje').textContent=n; $('cFila').textContent=fila.length; $('lista').innerHTML=h;
   $('pinbox').style.display=PIN?'none':'block';
-  $('nota').textContent=fila.length?'Há check-ins ainda não enviados. Ficam guardados neste aparelho e são enviados quando houver internet.':'';
+  $('nota').textContent=fila.length?(errEnvio||'Há check-ins ainda não enviados. Ficam guardados neste aparelho e são enviados quando houver internet.'):'';
 }
 async function verifica(texto){
   var h=(texto||'').indexOf('#'); if(h<0) return null;
@@ -117,16 +117,20 @@ function beep(ok){
   try{ if(navigator.vibrate) navigator.vibrate(ok?80:[60,60,60]); ac=ac||new (window.AudioContext||window.webkitAudioContext)();
     var o=ac.createOscillator(),g=ac.createGain(); o.frequency.value=ok?880:220; g.gain.value=.08; o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+(ok?.12:.25)); }catch(e){}
 }
-var enviando=false;
+var enviando=false, errEnvio='';
 function enviar(){
-  if(enviando||!fila.length||!ENVIO||!PIN) return; enviando=true;
+  if(!fila.length) return;
+  if(!ENVIO){ errEnvio='Esta página não tem o endereço do Google. Publique de novo pelo programa.'; painel(); return; }
+  if(!PIN){ errEnvio='Falta o PIN. Abra o link completo (com #k=...) ou digite o PIN.'; painel(); return; }
+  if(enviando) return; enviando=true;
   var lote=fila.slice(0,200), ctl=(typeof AbortController!=='undefined')?new AbortController():null, tm=setTimeout(function(){if(ctl)ctl.abort();},30000);
   fetch(ENVIO,{method:'POST',body:JSON.stringify({app:'checkin',pin:PIN,regs:lote}),headers:{'Content-Type':'text/plain;charset=utf-8'},signal:ctl?ctl.signal:undefined})
    .then(function(r){return r.json();})
    .then(function(j){ clearTimeout(tm); enviando=false;
-     if(j&&j.ok){ fila=fila.slice(lote.length); lsset('ck_fila',fila); painel(); if(fila.length) enviar(); }
-     else if(j&&j.erro==='pin'){ PIN=''; lsset('ck_pin',''); painel(); mostra('erro','<h2>PIN incorreto</h2><div class="peq">Os check-ins continuam guardados. Digite o PIN certo.</div>'); }
-   }).catch(function(){ clearTimeout(tm); enviando=false; });
+     if(j&&j.ok){ errEnvio=''; fila=fila.slice(lote.length); lsset('ck_fila',fila); painel(); if(fila.length) enviar(); }
+     else if(j&&j.erro==='pin'){ errEnvio='O Google recusou o PIN: ele não foi gravado lá ou é outro. No programa, aba Check-in > Página e PIN, clique em Gravar o PIN no Google.'; painel(); }
+     else { errEnvio='O Google respondeu: '+((j&&j.erro)||'resposta inesperada')+(((j&&j.erro)==='app')?'. O código do Google (Codigo.gs) está desatualizado neste projeto.':''); painel(); }
+   }).catch(function(e){ clearTimeout(tm); enviando=false; errEnvio='Não consegui falar com o Google ('+((e&&e.name==='AbortError')?'demorou demais':'sem resposta')+'). Confira a internet e o endereço do script.'; painel(); });
 }
 setInterval(enviar,15000); window.addEventListener('online',enviar); setInterval(painel,30000);
 $('btnenv').onclick=function(){enviar();};
