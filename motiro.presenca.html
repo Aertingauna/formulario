@@ -3,13 +3,14 @@
 <title>Motirô · Presença</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Roboto,Arial,sans-serif;background:#0b0b0b;color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center}
-img.logo{width:110px;margin:14px 0 4px}
+img.logo{height:54px;width:auto;flex:none;margin-left:12px}
+body{padding-top:10px}
 .box{width:min(94vw,520px)}
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 14px}
 .bts{display:flex;gap:8px}.bts button{flex:1}
 .res.vazio{color:#d5d5d5;font-size:1.3rem;line-height:1.35;display:flex;flex-direction:column;justify-content:center;min-height:150px}
 @media (min-width:760px){.box{width:min(96vw,1000px)}.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
-.ativ{background:#1b1b1b;border-radius:10px;padding:12px 14px;margin:8px 0;font-size:1rem}
+.ativ{background:#1b1b1b;border-radius:10px;padding:10px 14px;margin:8px 0;font-size:1rem;display:flex;align-items:center;justify-content:space-between;min-height:74px}
 .ativ b{display:block;font-size:.7rem;letter-spacing:.8px;color:#9aa;font-weight:700}
 .ativ.sem{color:#c9c9c9}
 .cam{position:relative;background:#000;border-radius:10px;overflow:hidden;margin:8px auto;display:none;width:min(100%,62vh);aspect-ratio:1/1}
@@ -30,10 +31,9 @@ input{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid #
 body.totem .res{min-height:180px;display:flex;flex-direction:column;justify-content:center}
 body.totem .res .nome{font-size:2.3rem}body.totem .res h2{font-size:1.3rem}
 </style></head><body>
-<img class="logo" id="logo" alt="Motirô" onerror="this.style.display='none'">
 <div class="box"><div class="grid">
  <div class="col">
-  <div class="ativ" id="ativ"></div>
+  <div class="ativ" id="ativ"><div id="ativt"></div><img class="logo" id="logo" alt="" onerror="this.style.display='none'"></div>
   <div class="pin" id="pinbox"><input id="pin" type="password" placeholder="PIN da presença" autocomplete="off"><button id="pinok">Entrar</button></div>
   <div class="cam" id="cam"><video id="v" playsinline muted></video><div class="mira"></div></div>
   <div class="bts"><button id="btncam">Abrir a câmera</button><button class="sec" id="btnflip" style="display:none">Trocar de câmera</button></div>
@@ -47,7 +47,7 @@ body.totem .res .nome{font-size:2.3rem}body.totem .res h2{font-size:1.3rem}
   <div class="lista" id="lista"></div>
  </div>
 </div>
-<div class="nota" style="text-align:center;margin:6px 0 18px">Página de presença versão 01/01/2027-PH</div>
+<div class="nota" style="text-align:center;margin:6px 0 18px">Página de presença versão 01/01/2027-PJ</div>
 </div>
 <script>
 var CHAVE={"kty": "EC", "crv": "P-256", "x": "bAdZ3CtKt3LCDMOxwWn1eBJaWFzymGhVDZsLqYilw1E", "y": "TLMK_KFBX66ddXNs-BozVLYIovQ8kRaiiWsPV60YDpk"}, ENVIO="https://script.google.com/macros/s/AKfycbwmZStO5-zHu6zr2AImtTRLt_6ghjyUyBLSFxbcvWdIs6jVNQdYwIICln6jW60IHAOY/exec", AGENDA=[{"n": "Oficina da Leitura", "dias": [3], "a": "18:30", "f": "20:30"}, {"n": "Capoeira Motirô - Centro", "dias": [1, 4], "a": "19:00", "f": "21:30"}, {"n": "Capoeira Motirô - Cidade Nova", "dias": [0, 5], "a": "17:00", "f": "19:00"}, {"n": "Capoeira Motirô - Ipiranga", "dias": [2, 4], "a": "18:30", "f": "20:00"}, {"n": "Brincando e Crescendo Juntos", "dias": [4], "a": "16:30", "f": "18:00"}, {"n": "teste 2", "data": "2027-01-01", "a": "22:50", "f": "23:40"}], TOL=30;
@@ -78,9 +78,9 @@ function travaTela(){ try{ if(navigator.wakeLock) navigator.wakeLock.request('sc
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&stream) travaTela(); });
 var fila=ls('mp_fila',[]), hist=ls('mp_hist',[]);
 function atualizaAtiv(){
-  var a=ativAgora(new Date()), e=$('ativ');
-  if(a){ e.className='ativ'; e.innerHTML='<b>ATIVIDADE AGORA</b>'+esc(a.n)+' ('+a.a+' às '+a.f+')'; }
-  else { e.className='ativ sem'; e.innerHTML='<b>ATIVIDADE AGORA</b>Nenhuma neste horário. A presença é guardada mesmo assim.'; }
+  var a=ativAgora(new Date()), e=$('ativt');
+  if(a){ $('ativ').className='ativ'; e.innerHTML='<b>ATIVIDADE AGORA</b>'+esc(a.n)+' ('+a.a+' às '+a.f+')'; }
+  else { $('ativ').className='ativ sem'; e.innerHTML='<b>ATIVIDADE AGORA</b>Nenhuma neste horário. A presença é guardada mesmo assim.'; }
 }
 function esc(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML;}
 var DICA=TOTEM?'Aproxime a carteirinha da câmera.':'Aponte a câmera para o QR code da carteirinha.';
