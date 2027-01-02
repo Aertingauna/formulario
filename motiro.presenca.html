@@ -8,15 +8,15 @@ img.logo{width:110px;margin:14px 0 4px}
 .ativ{background:#1b1b1b;border-radius:10px;padding:12px 14px;margin:8px 0;font-size:1rem}
 .ativ b{display:block;font-size:.7rem;letter-spacing:.8px;color:#9aa;font-weight:700}
 .ativ.sem{color:#c9c9c9}
-.cam{position:relative;background:#000;border-radius:10px;overflow:hidden;margin:8px 0;display:none}
-.cam video{width:100%;display:block;max-height:46vh;object-fit:cover}
-.cam .mira{position:absolute;inset:18% 18%;border:3px solid rgba(255,255,255,.8);border-radius:14px;pointer-events:none}
+.cam{position:relative;background:#000;border-radius:10px;overflow:hidden;margin:8px auto;display:none;width:min(100%,46vh);aspect-ratio:1/1}
+.cam video{width:100%;height:100%;display:block;object-fit:cover}
+.cam .mira{position:absolute;left:50%;top:50%;width:72%;aspect-ratio:1/1;transform:translate(-50%,-50%);border:3px solid rgba(255,255,255,.85);border-radius:14px;pointer-events:none;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
 button{font:inherit;border:0;border-radius:10px;padding:14px 16px;background:#fff;color:#111;font-weight:700;cursor:pointer;width:100%;margin:4px 0}
 button.sec{background:#2a2a2a;color:#fff}
 .res{border-radius:12px;padding:18px 16px;margin:8px 0;min-height:92px;background:#1b1b1b;color:#c9c9c9;text-align:center}
-.res.ok{background:#fff;color:#111}.res.ok h2{color:#0a7a2f}
+.res.ok{background:#1f9d4d;color:#fff}.res.ok h2{color:#fff}.res.ok .peq{color:#e6f7ec}
 .res.ja{background:#fff3cd;color:#111}.res.ja h2{color:#8a6100}
-.res.erro{background:#fff;color:#111}.res.erro h2{color:#b00020}
+.res.erro{background:#c62828;color:#fff}.res.erro h2{color:#fff}.res.erro .peq{color:#ffe3e3}
 .res h2{margin:0 0 6px;font-size:1.05rem}.res .nome{font-size:1.5rem;font-weight:800;line-height:1.15}.res .peq{font-size:.95rem;color:#555;margin-top:6px}
 .cont{display:flex;gap:8px;margin:6px 0}.cont div{flex:1;background:#1b1b1b;border-radius:10px;padding:10px;text-align:center;font-size:.8rem;color:#9aa}.cont b{display:block;font-size:1.4rem;color:#fff}
 .lista{margin:8px 0 24px;font-size:.95rem}.lista div{padding:7px 2px;border-bottom:1px solid #222;display:flex;justify-content:space-between;gap:10px}.lista span{color:#9aa;white-space:nowrap}
@@ -25,7 +25,7 @@ input{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid #
 .pin{display:none}
 body.totem .res{min-height:180px;display:flex;flex-direction:column;justify-content:center}
 body.totem .res .nome{font-size:2.3rem}body.totem .res h2{font-size:1.3rem}
-body.totem .cam video{max-height:38vh}
+body.totem .cam{width:min(100%,42vh)}
 </style></head><body>
 <img class="logo" id="logo" alt="Motirô" onerror="this.style.display='none'">
 <div class="box">
@@ -40,6 +40,7 @@ body.totem .cam video{max-height:38vh}
   <input id="leitor" placeholder="Leitor USB ou Bluetooth (clique aqui)" autocomplete="off">
   <div class="nota" id="nota"></div>
   <div class="lista" id="lista"></div>
+  <div class="nota" style="text-align:center;margin-bottom:18px">Página de presença versão 01/01/2027-PF</div>
 </div>
 <script>
 var CHAVE={"kty": "EC", "crv": "P-256", "x": "bAdZ3CtKt3LCDMOxwWn1eBJaWFzymGhVDZsLqYilw1E", "y": "TLMK_KFBX66ddXNs-BozVLYIovQ8kRaiiWsPV60YDpk"}, ENVIO="https://script.google.com/macros/s/AKfycbwmZStO5-zHu6zr2AImtTRLt_6ghjyUyBLSFxbcvWdIs6jVNQdYwIICln6jW60IHAOY/exec", AGENDA=[{"n": "Oficina da Leitura", "dias": [3], "a": "18:30", "f": "20:30"}, {"n": "Capoeira Motirô - Centro", "dias": [1, 4], "a": "19:00", "f": "21:30"}, {"n": "Capoeira Motirô - Cidade Nova", "dias": [0, 5], "a": "17:00", "f": "19:00"}, {"n": "Capoeira Motirô - Ipiranga", "dias": [2, 4], "a": "18:30", "f": "20:00"}, {"n": "Brincando e Crescendo Juntos", "dias": [4], "a": "16:30", "f": "18:00"}, {"n": "teste 2", "data": "2027-01-01", "a": "22:50", "f": "23:40"}], TOL=30;
