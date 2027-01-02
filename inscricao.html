@@ -126,7 +126,8 @@ function buscarCodigo(){
   if(!/^[0-9A-F]{4}-?[0-9A-F]{4}$/.test(cod)){ msg.textContent='Digite o CÓD. que está na carteirinha (ex.: 9F3A-61C0).'; return; }
   if(cod.indexOf('-')<0) cod=cod.slice(0,4)+'-'+cod.slice(4);
   document.getElementById('f_codigo').value=cod; msg.textContent='Buscando...';
-  fetch('fecapi_dados/'+encodeURIComponent(cod)+'.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
+  var _st=0; if(location.protocol==='file:'){ aplicaCentral(false); msg.textContent='Abra o formulário pelo endereço do site (https://...), não pelo arquivo no computador: a busca só funciona online.'; return; }
+  fetch('fecapi_dados/'+encodeURIComponent(cod)+'.json',{cache:'no-store'}).then(function(r){ _st=r.status; if(!r.ok) throw 0; return r.json(); }).then(function(d){
     var hj=new Date(), iso=hj.getFullYear()+'-'+('0'+(hj.getMonth()+1)).slice(-2)+'-'+('0'+hj.getDate()).slice(-2);
     if(d.ativo===false){ codInativo=cod; codMsg='Cadastro de filiado INATIVO. Procure a FECAPI para regularizar antes de se inscrever.'; aplicaCentral(false); msg.textContent='Este cadastro de filiado está INATIVO. Procure a FECAPI para regularizar antes de se inscrever.'; atualiza(); return; }
     if(d.validade && d.validade<iso){ var pv=d.validade.split('-'); codInativo=cod; codMsg='Filiação VENCIDA em '+pv[2]+'/'+pv[1]+'/'+pv[0]+'. Renove a filiação com a FECAPI antes de se inscrever.'; aplicaCentral(false); msg.textContent='A filiação desta carteirinha está VENCIDA ('+pv[2]+'/'+pv[1]+'/'+pv[0]+'). Renove com a FECAPI antes de se inscrever.'; atualiza(); return; }
@@ -138,7 +139,7 @@ function buscarCodigo(){
       foto=cv.toDataURL('image/jpeg',0.9); var p=document.getElementById('prev'); if(p){ p.src=foto; p.style.display='block'; } var fi=document.getElementById('f_foto'); if(fi && achouCod) fi.style.display='none'; };
     im.src='fecapi_fotos/'+encodeURIComponent(cod)+'.jpg'+(d.fv?'?v='+d.fv:'');
     atualiza();
-  }).catch(function(){ aplicaCentral(false); msg.textContent='Não encontrei esse código. Confira na carteirinha ou preencha os dados manualmente.'; });
+  }).catch(function(e){ aplicaCentral(false); msg.textContent=(_st===404)?'Não encontrei o código '+cod+' no site (arquivo fecapi_dados/'+cod+'.json não existe). Confira o código na carteirinha ou peça à FECAPI para publicar a carteirinha. Você também pode preencher os dados manualmente.':(_st===200? 'Encontrei o código, mas houve um erro ao preencher os dados. Preencha manualmente e avise a FECAPI.' : _st? 'Não consegui ler os dados deste código (erro '+_st+'). Tente de novo ou preencha manualmente.':'Não consegui acessar o site para buscar o código. Verifique a internet e tente de novo, ou preencha manualmente.'); });
 }
 function valida(){
   var ok=true, dados={};
