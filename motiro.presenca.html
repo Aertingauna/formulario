@@ -23,6 +23,9 @@ button.sec{background:#2a2a2a;color:#fff}
 input{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#151515;color:#fff;margin:4px 0}
 .nota{font-size:.78rem;color:#7a8;margin:4px 2px}
 .pin{display:none}
+body.totem .res{min-height:180px;display:flex;flex-direction:column;justify-content:center}
+body.totem .res .nome{font-size:2.3rem}body.totem .res h2{font-size:1.3rem}
+body.totem .cam video{max-height:38vh}
 </style></head><body>
 <img class="logo" id="logo" alt="Motirô" onerror="this.style.display='none'">
 <div class="box">
@@ -30,6 +33,7 @@ input{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid #
   <div class="pin" id="pinbox"><input id="pin" type="password" placeholder="PIN da presença" autocomplete="off"><button id="pinok">Entrar</button></div>
   <div class="cam" id="cam"><video id="v" playsinline muted></video><div class="mira"></div></div>
   <button id="btncam">Abrir a câmera</button>
+  <button class="sec" id="btnflip" style="display:none">Trocar de câmera (frontal ou traseira)</button>
   <div class="res" id="res">Aponte a câmera para o QR code da carteirinha.</div>
   <div class="cont"><div><b id="cHoje">0</b>presenças hoje</div><div><b id="cFila">0</b>a enviar</div></div>
   <button class="sec" id="btnenv">Enviar agora</button>
@@ -60,6 +64,10 @@ function ativAgora(d){
 var params={}; (location.hash||'').slice(1).split('&').forEach(function(x){var p=x.split('=');if(p[0])params[p[0]]=decodeURIComponent(p[1]||'');});
 var PIN=params.k||ls('mp_pin',''); var MODO=(params.m==='c')?'c':ls('mp_modo','p'); if(params.m) lsset('mp_modo',MODO);
 if(params.k) lsset('mp_pin',params.k);
+var TOTEM=(MODO==='c'); if(TOTEM) document.body.className='totem';
+var FRENTE=ls('mp_frente',false), wl=null, tmReset=null;
+function travaTela(){ try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(function(l){wl=l;}).catch(function(){}); }catch(e){} }
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&stream) travaTela(); });
 var fila=ls('mp_fila',[]), hist=ls('mp_hist',[]);
 function atualizaAtiv(){
   var a=ativAgora(new Date()), e=$('ativ');
@@ -67,7 +75,8 @@ function atualizaAtiv(){
   else { e.className='ativ sem'; e.innerHTML='<b>ATIVIDADE AGORA</b>Nenhuma neste horário. A presença é guardada mesmo assim.'; }
 }
 function esc(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML;}
-function mostra(cl,html){var e=$('res');e.className='res '+cl;e.innerHTML=html;}
+var PADRAO='Aponte a câmera para o QR code da carteirinha.';
+function mostra(cl,html){var e=$('res');e.className='res '+cl;e.innerHTML=html; if(tmReset) clearTimeout(tmReset); if(TOTEM){ tmReset=setTimeout(function(){e.className='res';e.innerHTML=TOTEM?'Aproxime a carteirinha da câmera.':PADRAO;},4500); } }
 function painel(){
   var hoje=iso(new Date()).slice(0,10), n=0, h='';
   for(var i=hist.length-1;i>=0;i--){ if(hist[i].t.slice(0,10)===hoje){ n++; if(n<=10) h+='<div>'+esc(hist[i].nome)+'<span>'+hm(hist[i].t)+'</span></div>'; } }
@@ -131,8 +140,8 @@ async function abrirCamera(){
   try{
     if('BarcodeDetector' in window){ try{ det=new BarcodeDetector({formats:['qr_code']}); }catch(e){ det=null; } }
     if(!det) await carregaJsqr();
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-    var v=$('v'); v.srcObject=stream; await v.play(); $('cam').style.display='block'; $('btncam').textContent='Fechar a câmera';
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:FRENTE?'user':'environment'}},audio:false});
+    var v=$('v'); v.srcObject=stream; await v.play(); $('cam').style.display='block'; $('btncam').textContent='Fechar a câmera'; $('btnflip').style.display='block'; travaTela();
     var cv=document.createElement('canvas'), cx=cv.getContext('2d',{willReadFrequently:true}), ocupado=false;
     loop=setInterval(async function(){
       if(ocupado||!v.videoWidth) return; ocupado=true;
@@ -146,10 +155,13 @@ async function abrirCamera(){
     },300);
   }catch(e){
     mostra('erro','<h2>Não consegui abrir a câmera</h2><div class="peq">Permita o uso da câmera neste site, ou use um leitor de código.</div>');
+    if(tmReset){clearTimeout(tmReset);tmReset=null;}
     fechaCamera();
   }
 }
-function fechaCamera(){ if(loop){clearInterval(loop);loop=null;} if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;} $('cam').style.display='none'; $('btncam').textContent='Abrir a câmera'; }
+function fechaCamera(){ if(loop){clearInterval(loop);loop=null;} if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;} $('cam').style.display='none'; $('btncam').textContent='Abrir a câmera'; $('btnflip').style.display='none'; try{ if(wl) wl.release(); }catch(e){} wl=null; }
 $('btncam').onclick=function(){ if(stream) fechaCamera(); else abrirCamera(); };
+$('btnflip').onclick=function(){ FRENTE=!FRENTE; lsset('mp_frente',FRENTE); fechaCamera(); abrirCamera(); };
 atualizaAtiv(); painel(); enviar();
+if(TOTEM){ mostra('','Aproxime a carteirinha da câmera.'); abrirCamera(); }
 </script></body></html>
