@@ -7,7 +7,7 @@ img.logo{width:110px;margin:14px 0 4px}
 .box{width:min(94vw,520px)}
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 14px}
 .bts{display:flex;gap:8px}.bts button{flex:1}
-.res.vazio{display:none}
+.res.vazio{color:#d5d5d5;font-size:1.3rem;line-height:1.35;display:flex;flex-direction:column;justify-content:center;min-height:150px}
 @media (min-width:760px){.box{width:min(96vw,1000px)}.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
 .ativ{background:#1b1b1b;border-radius:10px;padding:12px 14px;margin:8px 0;font-size:1rem}
 .ativ b{display:block;font-size:.7rem;letter-spacing:.8px;color:#9aa;font-weight:700}
@@ -40,14 +40,14 @@ body.totem .res .nome{font-size:2.3rem}body.totem .res h2{font-size:1.3rem}
   <input id="leitor" placeholder="Leitor USB ou Bluetooth (clique aqui)" autocomplete="off">
  </div>
  <div class="col">
-  <div class="res vazio" id="res"></div>
+  <div class="res vazio" id="res">Aponte a câmera para o QR code da carteirinha.</div>
   <div class="cont"><div><b id="cHoje">0</b>presenças hoje</div><div><b id="cFila">0</b>a enviar</div></div>
   <button class="sec" id="btnenv">Enviar agora</button>
   <div class="nota" id="nota"></div>
   <div class="lista" id="lista"></div>
  </div>
 </div>
-<div class="nota" style="text-align:center;margin:6px 0 18px">Página de presença versão 01/01/2027-PG</div>
+<div class="nota" style="text-align:center;margin:6px 0 18px">Página de presença versão 01/01/2027-PH</div>
 </div>
 <script>
 var CHAVE={"kty": "EC", "crv": "P-256", "x": "bAdZ3CtKt3LCDMOxwWn1eBJaWFzymGhVDZsLqYilw1E", "y": "TLMK_KFBX66ddXNs-BozVLYIovQ8kRaiiWsPV60YDpk"}, ENVIO="https://script.google.com/macros/s/AKfycbwmZStO5-zHu6zr2AImtTRLt_6ghjyUyBLSFxbcvWdIs6jVNQdYwIICln6jW60IHAOY/exec", AGENDA=[{"n": "Oficina da Leitura", "dias": [3], "a": "18:30", "f": "20:30"}, {"n": "Capoeira Motirô - Centro", "dias": [1, 4], "a": "19:00", "f": "21:30"}, {"n": "Capoeira Motirô - Cidade Nova", "dias": [0, 5], "a": "17:00", "f": "19:00"}, {"n": "Capoeira Motirô - Ipiranga", "dias": [2, 4], "a": "18:30", "f": "20:00"}, {"n": "Brincando e Crescendo Juntos", "dias": [4], "a": "16:30", "f": "18:00"}, {"n": "teste 2", "data": "2027-01-01", "a": "22:50", "f": "23:40"}], TOL=30;
@@ -83,7 +83,9 @@ function atualizaAtiv(){
   else { e.className='ativ sem'; e.innerHTML='<b>ATIVIDADE AGORA</b>Nenhuma neste horário. A presença é guardada mesmo assim.'; }
 }
 function esc(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML;}
-function mostra(cl,html){var e=$('res');e.className='res '+cl;e.innerHTML=html; if(tmReset) clearTimeout(tmReset); if(TOTEM){ tmReset=setTimeout(function(){e.className='res vazio';e.innerHTML='';},4500); } }
+var DICA=TOTEM?'Aproxime a carteirinha da câmera.':'Aponte a câmera para o QR code da carteirinha.';
+function dica(){var e=$('res');e.className='res vazio';e.innerHTML=DICA;}
+function mostra(cl,html){var e=$('res');e.className='res '+cl;e.innerHTML=html; if(tmReset) clearTimeout(tmReset); tmReset=setTimeout(dica,4500); }
 function painel(){
   var hoje=iso(new Date()).slice(0,10), n=0, h='';
   for(var i=hist.length-1;i>=0;i--){ if(hist[i].t.slice(0,10)===hoje){ n++; if(n<=10) h+='<div>'+esc(hist[i].nome)+'<span>'+hm(hist[i].t)+'</span></div>'; } }
@@ -169,6 +171,6 @@ async function abrirCamera(){
 function fechaCamera(){ if(loop){clearInterval(loop);loop=null;} if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;} $('cam').style.display='none'; $('btncam').textContent='Abrir a câmera'; $('btnflip').style.display='none'; try{ if(wl) wl.release(); }catch(e){} wl=null; }
 $('btncam').onclick=function(){ if(stream) fechaCamera(); else abrirCamera(); };
 $('btnflip').onclick=function(){ FRENTE=!FRENTE; lsset('mp_frente',FRENTE); fechaCamera(); abrirCamera(); };
-atualizaAtiv(); painel(); enviar();
+atualizaAtiv(); painel(); enviar(); dica();
 if(TOTEM){ abrirCamera(); }
 </script></body></html>
